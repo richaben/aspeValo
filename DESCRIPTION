@@ -16,3 +16,6 @@ Encoding: UTF-8
 LazyData: true
 URL: https://github.com/richaben/aspeValo
 BugReports: https://github.com/richaben/aspeValo/issues
+RoxygenNote: 7.3.3
+Imports: 
+    magrittr
