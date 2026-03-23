@@ -1,0 +1,4 @@
+name: Fiche synthese station
+description: >
+   Un template pour créer une fiche de synthèse sur l'opération de pêche scientifique réalisée sur une station.
+create_dir: FALSE

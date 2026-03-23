@@ -1,0 +1,21 @@
+---
+title: "Synthèse données piscicoles - \n &nbsp;  \n `r paste0(params$code_nom, ' (', params$code_station,')')`"
+subtitle: "`r paste0('Opération n°: ', params$code_ope, ' réalisée le ', params$code_date)`"
+author:
+  - "Service Régional Connaissance & Services Départementaux, OFB, Direction Régionale Normandie"
+date: "`r format(Sys.time(), '%d %B %Y')`"
+output:
+  word_document:
+    reference_docx: "template_synthese_ope_word.docx"
+params:
+  code_nom: 'LE GLANON A CUVES 2'#nom_sta_id
+  code_station: '03270390_005' #!r stations_annee
+  code_ope: '92458'#ope_id
+  code_date: 2024 #date_id
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Test
