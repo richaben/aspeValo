@@ -1,17 +1,18 @@
 ---
-title: "Synthèse données piscicoles - \n &nbsp;  \n `r paste0(params$code_nom, ' (', params$code_station,')')`"
-subtitle: "`r paste0('Opération n°: ', params$code_ope, ' réalisée le ', params$code_date)`"
+title: "Synthèse données piscicoles - \n &nbsp;  \n `r paste0(params$code_nom_station, ' (', params$code_station,')')`"
+subtitle: "`r paste0('Opération n°: ', params$code_ope, ' réalisée le ', params$code_annee)`"
 author:
-  - "Service Régional Connaissance & Services Départementaux, OFB, Direction Régionale Normandie"
+  - "`r params$code_auteur`"
 date: "`r format(Sys.time(), '%d %B %Y')`"
 output:
   word_document:
     reference_docx: "template_synthese_ope_word.docx"
 params:
-  code_nom: 'LE GLANON A CUVES 2'#nom_sta_id
+  code_nom_station: 'LE GLANON A CUVES 2'#nom_sta_id
   code_station: '03270390_005' #!r stations_annee
   code_ope: '92458'#ope_id
-  code_date: 2024 #date_id
+  code_annee: 2024 #date_id
+  code_auteur: "Service Régional Connaissance & Services Départementaux, OFB, Direction Régionale Normandie"
 ---
 
 ```{r setup, include=FALSE}
