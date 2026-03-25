@@ -13,16 +13,17 @@
 #' @param convert_pdf si `TRUE`, convertit les fiches .docx en .pdf via [docxtractr::convert_to_pdf()].
 #'   Nécessite LibreOffice installé sur la machine.
 #'
-#' @return des fiches opération au format .docx (et .pdf si `convert_pdf = TRUE`) enregistrées dans `dossier_sortie`
+#' @return des fiches opération au format .docx (et .pdf si `convert_pdf = TRUE`) enregistrées dans `dossier_sortie`.
+#'   Les fichiers PDF sont placés dans un sous-dossier `pdf/` de `dossier_sortie`.
 #' @export
 #'
-#' @importFrom rmarkdown render
-#' @importFrom purrr walk
-#' @importFrom cli cli_h1 cli_alert_info cli_alert_warning cli_process_start cli_process_done cli_process_failed
-#' @importFrom dplyr filter select distinct
 #' @importFrom rlang .data
-#' @importFrom glue glue
+#' @importFrom cli cli_h1 cli_alert_info cli_alert_warning cli_process_start cli_process_done cli_process_failed
 #' @importFrom docxtractr convert_to_pdf
+#' @importFrom dplyr distinct select filter
+#' @importFrom glue glue
+#' @importFrom purrr compact map walk
+#' @importFrom rmarkdown render
 #'
 #' @examples
 #' \dontrun{
@@ -39,6 +40,7 @@
 #'  convert_pdf = TRUE
 #' )
 #' }
+
 
 create_fiche_ope_station <- function(
   code_station_pp,
@@ -74,7 +76,7 @@ create_fiche_ope_station <- function(
     )
   }
 
-  purrr::walk(
+  chemins_docx <- purrr::map(
     .x = list_code_station_pp,
     .f = ~ {
       code_station <- .x
@@ -123,28 +125,45 @@ create_fiche_ope_station <- function(
             msg_done = "{.val {code_station}} - {nom_station}... fiche word OK ! \U0001f4dd"
           )
 
-          if (convert_pdf) {
-            chemin_docx <- file.path(
-              dossier_sortie,
-              glue::glue("{nom_fichier}.docx")
-            )
-            chemin_pdf <- file.path(
-              dossier_sortie,
-              glue::glue("{nom_fichier}.pdf")
-            )
-            docxtractr::convert_to_pdf(
-              path = chemin_docx,
-              pdf_file = chemin_pdf
-            )
-            cli::cli_alert_success(
-              "{.val {code_station}} - {nom_station}... conversion PDF OK !"
-            )
-          }
+          file.path(dossier_sortie, glue::glue("{nom_fichier}.docx"))
         },
         error = function(e) {
           cli::cli_process_failed(id = id)
+          NULL
         }
       )
     }
-  )
+  ) |>
+    purrr::compact()
+
+  if (convert_pdf && length(chemins_docx) > 0) {
+    dossier_pdf <- file.path(dossier_sortie, "pdf")
+    dir.create(dossier_pdf, showWarnings = FALSE, recursive = TRUE)
+
+    id_pdf <- cli::cli_process_start(
+      "Conversion PDF de {length(chemins_docx)} fiche{?s}..."
+    )
+
+    tryCatch(
+      {
+        purrr::walk(
+          chemins_docx,
+          ~ docxtractr::convert_to_pdf(
+            path = .x,
+            pdf_file = file.path(
+              dossier_pdf,
+              sub("\\.docx$", ".pdf", basename(.x))
+            )
+          )
+        )
+        cli::cli_process_done(
+          id = id_pdf,
+          msg_done = "Conversion PDF OK \U0001f4c4 ({length(chemins_docx)} fiche{?s} dans {.path {dossier_pdf}})"
+        )
+      },
+      error = function(e) {
+        cli::cli_process_failed(id = id_pdf)
+      }
+    )
+  }
 }

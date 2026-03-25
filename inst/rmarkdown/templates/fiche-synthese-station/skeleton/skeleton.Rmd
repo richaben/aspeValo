@@ -22,6 +22,13 @@ knitr::opts_chunk$set(echo = TRUE)
 
 \newpage
 
+```{r data_station, include=FALSE}
+statut_donnee <-
+  aspe_data |>
+  dplyr::filter(.data$ope_id == params$code_ope) |>
+  dplyr::pull(.data$statut_donnee)
+```
+
 <!-- ######## Préambule -->
 
 # Préambule
@@ -36,6 +43,8 @@ Dans ce compte-rendu sont précisées des informations sur:
 - le détail sur l'opération réalisée (protocole, matériel, conditions de pêche du jour) ;
 - les résultats pour l'opération de pêche effectuée ;
 - et un historique détaillant les résultats des opérations précédentes réalisées sur cette même station.
+
+Actuellement, le niveau de qualification des données de cette opération est : **`r statut_donnee`**.
 
 <!-- ######## Description de la station -->
 

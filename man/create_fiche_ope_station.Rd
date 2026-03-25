@@ -33,7 +33,8 @@ obtenus via [mef_creer_table_fiches()]}
 Nécessite LibreOffice installé sur la machine.}
 }
 \value{
-des fiches opération au format .docx (et .pdf si `convert_pdf = TRUE`) enregistrées dans `dossier_sortie`
+des fiches opération au format .docx (et .pdf si `convert_pdf = TRUE`) enregistrées dans `dossier_sortie`.
+  Les fichiers PDF sont placés dans un sous-dossier `pdf/` de `dossier_sortie`.
 }
 \description{
 Version 2 de [create_fiche_ope_station()], avec option de conversion en PDF.

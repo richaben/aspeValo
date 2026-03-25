@@ -1,1 +1,15 @@
-utils::globalVariables(c("station", "point_prelevement"))
+utils::globalVariables(c(
+  "station",
+  "point_prelevement",
+  "commune",
+  "departement",
+  "region",
+  "ref_entite_hydrographique",
+  "operation",
+  "ref_bassin",
+  "ref_etat_avancement",
+  "ref_niveau_qualification",
+  "ref_type_projection",
+  "ope_eta_id",
+  "ope_niq_id"
+))
