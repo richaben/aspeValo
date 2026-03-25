@@ -1,6 +1,6 @@
 ---
 title: "Synthèse données piscicoles - \n &nbsp;  \n `r paste0(params$code_nom_station, ' (', params$code_station,')')`"
-subtitle: "`r paste0('Opération n°: ', params$code_ope, ' réalisée le ', params$code_annee)`"
+subtitle: "`r paste0('Opération n°: ', params$code_ope, ' réalisée le ', params$code_ope_date)`"
 author:
   - "`r params$code_auteur`"
 date: "`r format(Sys.time(), '%d %B %Y')`"
@@ -12,6 +12,7 @@ params:
   code_station: '03270390_005' #!r stations_annee
   code_ope: '92458'#ope_id
   code_annee: 2024 #date_id
+  code_ope_date: '01/07/2024' #ope_date
   code_auteur: "Service Régional Connaissance & Services Départementaux, OFB, Direction Régionale Normandie"
 ---
 
@@ -19,4 +20,4 @@ params:
 knitr::opts_chunk$set(echo = TRUE)
 ```
 
-## Test
+## Préambule
