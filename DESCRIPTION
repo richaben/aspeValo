@@ -1,16 +1,18 @@
 Package: aspeValo
 Type: Package
-Title: What the Package Does (Title Case)
+Title: R Package pour la valorisation des données ASPE
 Version: 0.1.0
 Authors@R: c(
     person(
       "Benoit", "Richard",
       email = "benoit.richard@example.com",
-      role = c("aut", "cre")
+      role = c("aut", "cre"),
+      comment = c(ORCID = "0000-0003-4522-027X")
     )
   )
-Description: More about what it does (maybe more than one line).
-    Continuation lines should be indented.
+Description: Ensemble de fonctions utiles pour la valorisation des données ASPE.
+    Plusieurs types de valorisations sont possibles, dont la création de
+    fiches annuelles à la station pour les opérations de pêches scientifiques.
 License: GPL (>= 3)
 Encoding: UTF-8
 Depends:
@@ -21,7 +23,9 @@ RoxygenNote: 7.3.3
 Imports:
     aspe (>= 0.5.4),
     cli,
+    docxtractr,
     dplyr,
+    glue,
     magrittr,
     purrr,
     rlang,

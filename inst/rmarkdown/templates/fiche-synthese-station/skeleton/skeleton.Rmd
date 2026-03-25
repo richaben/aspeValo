@@ -20,4 +20,84 @@ params:
 knitr::opts_chunk$set(echo = TRUE)
 ```
 
-## Préambule
+\newpage
+
+<!-- ######## Préambule -->
+
+# Préambule
+
+Ce document détaille les résultats de l'opération de pêche (**n°: `r as.character(params$code_ope)`**) pour la station **`r params$code_nom`** (code sandre et point de prélèvement: **`r params$code_station`**) qui s'est déroulée le **`r params$code_ope_date`**.
+
+Les données appartiennent à l'OFB et proviennent de l'application de saisie ASPE (*Application de Saisie des données Piscicoles et Environnement*).
+
+Dans ce compte-rendu sont précisées des informations sur:
+
+- la station de pêche (localisation, descriptions, vues cartographiques) ;
+- le détail sur l'opération réalisée (protocole, matériel, conditions de pêche du jour) ;
+- les résultats pour l'opération de pêche effectuée ;
+- et un historique détaillant les résultats des opérations précédentes réalisées sur cette même station.
+
+<!-- ######## Description de la station -->
+
+# Informations sur la station et le point de prélévement
+### Localisation générale de la station et description
+
+### Vues de la station
+
+\newpage
+
+<!-- ######## Description résultats -->
+# Détails sur l'opération de pêche réalisée
+
+### Protocole de pêche
+
+### Matériel de pêche utilisé
+
+### Conditions de pêche du jour de l'opération
+
+
+\newpage
+
+<!-- ######## Description de la station -->
+# Description stationnelle
+
+### Caractéristiques morphodynamiques
+
+### Habitats
+
+\newpage
+
+<!-- ######## Resultats de l'opération -->
+# Résultats obtenus lors de l'opération
+
+### Le peuplement
+
+\newpage
+
+### Tailles des individus capturés
+
+Ce graphique présente la taille des individus capturés lors de l'opération, répartis par taxons (*cf. la légende explicative pour les détails ; et se référer à la figure précédente pour les codes taxons*).
+
+<!-- ######## ajout description code especes IPR -->
+# Historique sur la station
+
+### Opérations précédentes
+
+### Historique pour le peuplement
+
+\newpage
+
+# Indice Poisson Rivière (IPR)
+
+### Résultats de l'indice IPR pour l'opération
+
+### Historique de l'indice IPR sur la station
+
+\newpage
+
+<!-- ######## ajout description code especes IPR -->
+
+
+```{r table_esp_ipr, echo=FALSE, out.width="75%",fig.cap= "Abréviations pour les métriques intervenants dans le calcul de l’IPR : NTE, Nombre total d’espèces ; NER, Nombre d’espèces rhéophiles ; NEL, Nombre d’espèces lithophiles ; DIT, Densité d’individus tolérants ; DII, Densité d’individus invertivores ; DIO, Densité d’individus omnivores ; DTI, Densité totale d’individus."}
+knitr::include_graphics("tableau_esp-ipr.png")
+```

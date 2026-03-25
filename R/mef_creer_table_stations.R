@@ -10,6 +10,7 @@
 #' @importFrom dplyr filter select as_tibble distinct
 #' @importFrom aspe mef_creer_passerelle mef_ajouter_objectif mef_ajouter_ope_date mef_ajouter_intervenants
 #' @importFrom rlang .data
+#' @importFrom cli cli_warn
 #'
 #' @returns un dataframe au format tibble
 #' @export
@@ -32,6 +33,15 @@ mef_creer_table_fiches <- function(code_station_pp = NULL) {
 
   # filtrer sur les stations demandees si renseignees
   if (!is.null(code_station_pp)) {
+    code_stations_abs <- setdiff(code_station_pp, passerelle$code_sta_pp)
+    if (length(code_stations_abs) > 0) {
+      cli::cli_warn(
+        c(
+          "Code(s) non pr\u00e9sent(s)dans la base ASPE :",
+          "i" = "{code_stations_abs}"
+        )
+      )
+    }
     passerelle <- dplyr::filter(
       passerelle,
       .data$code_sta_pp %in% code_station_pp

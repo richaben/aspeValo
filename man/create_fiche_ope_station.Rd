@@ -9,31 +9,48 @@ create_fiche_ope_station(
   aspe_data,
   dossier_sortie = getwd(),
   auteur,
-  annee
+  annee,
+  quiet = TRUE,
+  convert_pdf = FALSE
 )
 }
 \arguments{
-\item{code_station_pp}{code station et point de prélèvement}
+\item{code_station_pp}{vecteur de codes station + point de prélèvement (ex : "03270390_005"),
+obtenus via [mef_creer_table_fiches()]}
 
-\item{aspe_data}{données ASPE  avec la fonction XXX}
+\item{aspe_data}{tableau issu de [mef_creer_table_fiches()], contenant au minimum les colonnes
+`code_sta_pp`, `sta_libelle_sandre`, `ope_id`, `date_id`}
 
-\item{dossier_sortie}{dossier de sortie pour les fiches}
+\item{dossier_sortie}{dossier de sortie pour les fiches (par défaut : répertoire de travail)}
 
 \item{auteur}{nom de l'auteur de la fiche}
 
-\item{annee}{année souhaitée}
+\item{annee}{année souhaitée (entier, ex : 2024)}
+
+\item{quiet}{supprime les messages de rendu de rmarkdown (par défaut : `TRUE`)}
+
+\item{convert_pdf}{si `TRUE`, convertit les fiches .docx en .pdf via [docxtractr::convert_to_pdf()].
+Nécessite LibreOffice installé sur la machine.}
 }
 \value{
-une fiche opération pour la station et l'année spécifiée au format docx
+des fiches opération au format .docx (et .pdf si `convert_pdf = TRUE`) enregistrées dans `dossier_sortie`
 }
 \description{
-Création d'une/ou plusieurs fiche(s) opération(s) pour station(s)
+Version 2 de [create_fiche_ope_station()], avec option de conversion en PDF.
 }
 \examples{
 \dontrun{
+aspe_data <- mef_creer_table_fiches(
+  code_station_pp = c("03178660_005", "03271000_013")
+)
 create_fiche_ope_station(
-  code_station_pp = c("03270390_005",
-              "03270390_006")
+ code_station_pp = c("03178660_005", "03271000_013"),
+ aspe_data = aspe_data,
+ dossier_sortie = "D:/fiche_synthese_test",
+ auteur = "Service Régional Connaissance & Services Départementaux,
+  OFB, Direction Régionale Normandie",
+ annee = 2025,
+ convert_pdf = TRUE
 )
 }
 }
