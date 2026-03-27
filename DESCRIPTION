@@ -25,11 +25,16 @@ Imports:
     cli,
     docxtractr,
     dplyr,
+    flextable,
     glue,
     magrittr,
     purrr,
     rlang,
     rmarkdown,
-    stringr
+    stringr,
+    tibble,
+    tidyr
 Remotes:
     pascalirz/aspe
+LazyData: true
+LazyDataCompression: xz

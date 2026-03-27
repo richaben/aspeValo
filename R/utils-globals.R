@@ -10,6 +10,9 @@ utils::globalVariables(c(
   "ref_etat_avancement",
   "ref_niveau_qualification",
   "ref_type_projection",
+  "rownb",
   "ope_eta_id",
-  "ope_niq_id"
+  "ope_niq_id",
+  "dpts_shp",
+  "ce_carthage_1a4"
 ))

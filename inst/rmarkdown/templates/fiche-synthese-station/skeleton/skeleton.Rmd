@@ -51,6 +51,19 @@ Actuellement, le niveau de qualification des données de cette opération est : 
 # Informations sur la station et le point de prélévement
 ### Localisation générale de la station et description
 
+```{r tab_info_map, echo=FALSE, dpi=300,fig.height=6.5,fig.width=6.5}
+
+tableau_description <-
+  aspe_data |>
+  dplyr::filter(.data$ope_id == params$code_ope) |>
+  tab_localisation_station()
+
+tableau_description
+  # ggplot2::ggplot() +
+  # ggplot2::theme_void() +
+  # ggplot2::annotation_custom(grid::rasterGrob(flextable::as_raster(tableau_description)), xmin=-Inf, xmax=Inf, ymin=-Inf, ymax=Inf)
+```
+
 ### Vues de la station
 
 \newpage

@@ -105,10 +105,10 @@ mef_creer_table_fiches <- function(code_station_pp = NULL) {
     # jointure infos point de prelevement pour faire "code_sandre_code_pp"
     dplyr::left_join(
       point_prelevement |>
-        dplyr::rename("code_sandre_pp" = "pop_code_sandre") |>
+        #dplyr::rename("code_sandre_pp" = "pop_code_sandre") |>
         dplyr::select(
           "pop_id",
-          "code_sandre_pp",
+          #"code_sandre_pp",
           "pop_coordonnees_x",
           "pop_coordonnees_y",
           "pop_lieu_dit",
