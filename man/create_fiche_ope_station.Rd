@@ -11,7 +11,9 @@ create_fiche_ope_station(
   auteur,
   annee,
   quiet = TRUE,
-  convert_pdf = FALSE
+  convert_pdf = FALSE,
+  folder_qgis_map = NULL,
+  folder_region_map = NULL
 )
 }
 \arguments{

@@ -41,7 +41,6 @@
 #' )
 #' }
 
-
 create_fiche_ope_station <- function(
   code_station_pp,
   aspe_data,
@@ -49,7 +48,9 @@ create_fiche_ope_station <- function(
   auteur,
   annee,
   quiet = TRUE,
-  convert_pdf = FALSE
+  convert_pdf = FALSE,
+  folder_qgis_map = NULL,
+  folder_region_map = NULL
 ) {
   tab_info <- aspe_data |>
     dplyr::filter(.data$code_sta_pp %in% code_station_pp) |>
@@ -102,6 +103,11 @@ create_fiche_ope_station <- function(
 
       tryCatch(
         {
+          rmd_env <- new.env(parent = globalenv())
+          rmd_env$aspe_data <- aspe_data
+          rmd_env$folder_region_map <- folder_region_map
+          rmd_env$folder_qgis_map <- folder_qgis_map
+
           rmarkdown::render(
             input = system.file(
               "rmarkdown/templates/fiche-synthese-station/skeleton/skeleton.Rmd",
@@ -117,6 +123,7 @@ create_fiche_ope_station <- function(
               code_annee = annee,
               code_ope_date = ope_date
             ),
+            envir = rmd_env,
             quiet = quiet
           )
 
