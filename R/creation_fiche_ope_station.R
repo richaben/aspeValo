@@ -12,6 +12,8 @@
 #' @param quiet supprime les messages de rendu de rmarkdown (par défaut : `TRUE`)
 #' @param convert_pdf si `TRUE`, convertit les fiches .docx en .pdf via [docxtractr::convert_to_pdf()].
 #'   Nécessite LibreOffice installé sur la machine.
+#' @param folder_qgis_map sous-dossier pour les cartos qgis de localisation stations
+#' @param folder_region_map sous-dossier pour les cartos localisation stations région
 #'
 #' @return des fiches opération au format .docx (et .pdf si `convert_pdf = TRUE`) enregistrées dans `dossier_sortie`.
 #'   Les fichiers PDF sont placés dans un sous-dossier `pdf/` de `dossier_sortie`.
@@ -24,6 +26,7 @@
 #' @importFrom glue glue
 #' @importFrom purrr compact map walk
 #' @importFrom rmarkdown render
+#'
 #'
 #' @examples
 #' \dontrun{
@@ -40,6 +43,7 @@
 #'  convert_pdf = TRUE
 #' )
 #' }
+
 
 create_fiche_ope_station <- function(
   code_station_pp,

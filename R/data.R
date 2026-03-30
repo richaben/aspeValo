@@ -12,3 +12,10 @@
 #'
 #' @format Un objet `sf` (simple feature).
 "dpts_shp"
+
+#' Liste espèces contributives IPR
+#'
+#' @description Liste des espèces contributives à l'IPR (pour graphiques).
+#'
+#' @format Un objet dataframe.
+"esp_contrib_ipr"

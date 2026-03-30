@@ -33,7 +33,8 @@ Imports:
     rmarkdown,
     stringr,
     tibble,
-    tidyr
+    tidyr,
+    tidyselect
 Remotes:
     pascalirz/aspe
 LazyData: true

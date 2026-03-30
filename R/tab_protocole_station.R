@@ -1,3 +1,13 @@
+#' Mise en forme tableau protocole operation
+#'
+#' @param df_tab dataframe `tab_protocole` généré avec la fonction `mef_creer_table_fiches()`
+#' @param code_ope numéro de l'opération pour filtre
+#'
+#' @returns un tableau au format flextable
+#' @export
+#'
+#' @examples
+#'
 tab_protocole_station <-
   function(df_tab, code_ope) {
     # type protocole
@@ -40,7 +50,7 @@ tab_protocole_station <-
           dplyr::filter(ope_id == code_ope) |>
           dplyr::select(tpe_libelle, grp_nombre) |>
           unique() |>
-          dplyr::filter(tpe_libelle == 'Points complémentaires') |>
+          dplyr::filter(tpe_libelle == 'Points compl\u00e9mentaires') |>
           dplyr::pull(grp_nombre)
 
         if (length(pts_comp) == 0) pts_comp <- NA

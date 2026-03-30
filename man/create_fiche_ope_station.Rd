@@ -33,6 +33,10 @@ obtenus via [mef_creer_table_fiches()]}
 
 \item{convert_pdf}{si `TRUE`, convertit les fiches .docx en .pdf via [docxtractr::convert_to_pdf()].
 Nécessite LibreOffice installé sur la machine.}
+
+\item{folder_qgis_map}{sous-dossier pour les cartos qgis de localisation stations}
+
+\item{folder_region_map}{sous-dossier pour les cartos localisation stations région}
 }
 \value{
 des fiches opération au format .docx (et .pdf si `convert_pdf = TRUE`) enregistrées dans `dossier_sortie`.

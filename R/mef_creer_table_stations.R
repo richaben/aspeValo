@@ -8,11 +8,13 @@
 #' à ajouter avec la fonction `mef_ajouter_codes_sandre_pp()`)
 #'
 #' @importFrom rlang .data
-#' @importFrom aspe mef_creer_passerelle mef_ajouter_intervenants mef_ajouter_ope_date mef_ajouter_objectif
-#' @importFrom cli cli_warn
-#' @importFrom dplyr filter left_join distinct as_tibble select starts_with rename mutate recode
+#' @importFrom aspe mef_creer_passerelle mef_ajouter_objectif mef_ajouter_intervenants mef_ajouter_ope_date mef_ajouter_groupe_points mef_ajouter_type_prelevement mef_ajouter_type_protocole mef_ajouter_ipr
+#' @importFrom cli cli_warn cli_h1 cli_progress_step
+#' @importFrom dplyr distinct filter left_join as_tibble select starts_with mutate recode rename case_when ungroup summarise group_by arrange n
 #' @importFrom glue glue
 #' @importFrom stats setNames
+#' @importFrom tidyselect starts_with
+#' @importFrom tibble lst
 #'
 #' @returns un dataframe au format tibble
 #' @export
@@ -22,7 +24,11 @@
 #' df <- mef_creer_table_fiches(code_station_pp = c("03178660_005"))
 #' }
 
+
 mef_creer_table_fiches <- function(code_station_pp = NULL) {
+
+  cli::cli_h1("Cr\u00e9ation des donn\u00e9es pour les fiches op\u00e9rations")
+
   # filter objectifs réseaux RCS, RHP, RRP
   reseaux <- c(
     "RCS \u2013 R\u00e9seau de Contr\u00f4le de Surveillance",
@@ -55,6 +61,8 @@ mef_creer_table_fiches <- function(code_station_pp = NULL) {
   }
 
   ### construction du tableau `infos_stations` pour les fiches -------------
+
+  cli::cli_progress_step("table infos de base")
 
   tab_info_sta <-
     passerelle |>
@@ -160,6 +168,8 @@ mef_creer_table_fiches <- function(code_station_pp = NULL) {
 
   ### construction du tableau protocole pour les fiches -------------
 
+  cli::cli_progress_step("table protocole")
+
   tab_protocole <-
     passerelle |>
     aspe::mef_ajouter_ope_date() |>
@@ -239,6 +249,7 @@ mef_creer_table_fiches <- function(code_station_pp = NULL) {
   tab_protocole
 
   ### construction du tableau `temps de peche` pour les fiches -------------
+  cli::cli_progress_step("table infos peche")
 
   tps_passage_peche <-
     prelevement_elementaire |>
@@ -252,6 +263,8 @@ mef_creer_table_fiches <- function(code_station_pp = NULL) {
   tps_passage_peche
 
   ### construction du tableau `description stationnelle` pour les fiches -------------
+  cli::cli_progress_step("table infos facies & habitats")
+
   tab_morpho_facies <-
     passerelle |>
     dplyr::select(code_sta_pp, sta_libelle_sandre, ope_id) |>
@@ -259,6 +272,7 @@ mef_creer_table_fiches <- function(code_station_pp = NULL) {
     mef_ajouter_facies()
 
   ### construction du tableau `description stationnelle` pour les fiches -------------
+
   tab_morpho_habitat <-
     passerelle |>
     dplyr::select(code_sta_pp, sta_libelle_sandre, ope_id) |>
@@ -270,6 +284,7 @@ mef_creer_table_fiches <- function(code_station_pp = NULL) {
     )
 
   ### construction du tableau `peuplement` pour les fiches -------------
+  cli::cli_progress_step("table infos peuplement")
 
   tab_peuplement <-
     passerelle |>
@@ -277,7 +292,7 @@ mef_creer_table_fiches <- function(code_station_pp = NULL) {
     # jointure lot poissons
     dplyr::left_join(
       y = lot_poissons |>
-        select(
+        dplyr::select(
           lop_id,
           esp_id = lop_esp_id,
           lop_effectif,
@@ -288,7 +303,7 @@ mef_creer_table_fiches <- function(code_station_pp = NULL) {
     # jointure noms esp
     dplyr::left_join(
       y = ref_espece |>
-        select(esp_id, esp_code_alternatif, esp_nom_commun)
+        dplyr::select(esp_id, esp_code_alternatif, esp_nom_commun)
     ) |>
     # remove esp_id
     dplyr::select(-esp_id) |>
@@ -308,6 +323,7 @@ mef_creer_table_fiches <- function(code_station_pp = NULL) {
     dplyr::distinct()
 
   ### construction du tableau `peuplement historique mesure_indiv` pour les fiches -------------
+  cli::cli_progress_step("table infos historique peuplement")
 
   tab_peuplement_historique <-
     tab_peuplement |>
@@ -321,28 +337,30 @@ mef_creer_table_fiches <- function(code_station_pp = NULL) {
       esp_code_alternatif,
       esp_nom_commun
     ) |>
-    dplyr::left_join(y = mesure_individuelle |> rename(lop_id = mei_lop_id))
+    dplyr::left_join(y = mesure_individuelle |> dplyr::rename(lop_id = mei_lop_id))
 
   ### construction du tableau `IPR` pour les fiches -------------
+  cli::cli_progress_step("table IPR")
+
   col_ipr <- setNames(
     c("#1f78b4", "#b2df8a", "#ffff33", "#ff7f00", "#e41a1c"),
-    c("Très bon", 'Bon', 'Moyen', 'Médiocre', 'Mauvais')
+    c("Tr\u00e8s bon", 'Bon', 'Moyen', 'M\u00e9diocre', 'Mauvais')
   )
 
   data_for_ipr <-
     passerelle |>
     aspe::mef_ajouter_ope_date() |>
-    select(code_sta_pp, sta_libelle_sandre, ope_id, annee) |>
+    dplyr::select(code_sta_pp, sta_libelle_sandre, ope_id, annee) |>
     dplyr::distinct() |>
     aspe::mef_ajouter_ipr(passerelle = .) |>
     unique() |>
-    left_join(aspe::classe_ipr) |>
-    mutate(
-      col_ipr_classe = recode(cli_libelle, !!!col_ipr),
+    dplyr::left_join(classe_ipr) |>
+    dplyr::mutate(
+      col_ipr_classe = dplyr::recode(cli_libelle, !!!col_ipr),
       cli_libelle = factor(
         cli_libelle,
         ordered = T,
-        levels = c("Très bon", "Bon", "Moyen", "Médiocre", "Mauvais")
+        levels = c("Tr\u00e8s bon", "Bon", "Moyen", "M\u00e9diocre", "Mauvais")
       )
     )
 
@@ -391,16 +409,23 @@ mef_creer_table_fiches <- function(code_station_pp = NULL) {
     ) |>
     dplyr::mutate(
       label_station = glue::glue(
-        "Station n°{code_sta_pp} -\n{sta_libelle_sandre}"
+        "Station n\u00b0{code_sta_pp} -\n{sta_libelle_sandre}"
       )
     ) |>
     dplyr::mutate(
       presence = ifelse(
         test = (ppi_param_effectif > 0),
-        yes = "Présence",
+        yes = "Pr\u00e9sence",
         no = "Absence"
       )
     )
+
+  tibble::lst(aspe_table_fiches,
+              aspe_table_fiches_ope_env,
+              aspe_table_fiches_peuplement,
+              aspe_table_fiches_ipr,
+              aspe_table_fiches_ipr_env,
+              aspe_table_proba_esp_ipr
+  )
 }
 
-aspe::ip_completer_classes_couleur(classe_ipr)
