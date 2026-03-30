@@ -43,7 +43,7 @@ des fiches opération au format .docx (et .pdf si `convert_pdf = TRUE`) enregist
   Les fichiers PDF sont placés dans un sous-dossier `pdf/` de `dossier_sortie`.
 }
 \description{
-Version 2 de [create_fiche_ope_station()], avec option de conversion en PDF.
+Nouvelle version avec option de conversion en PDF.
 }
 \examples{
 \dontrun{

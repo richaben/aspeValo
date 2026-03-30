@@ -2,43 +2,52 @@
 #'
 #' @param df_tab dataframe `tab_protocole` généré avec la fonction `mef_creer_table_fiches()`
 #' @param code_ope numéro de l'opération pour filtre
+#' @param tps_passage_peche dataframe `tps_passage_peche` généré avec la fonction `mef_creer_table_fiches()`
 #'
 #' @returns un tableau au format flextable
 #' @export
 #'
-#' @examples
+#' @importFrom dplyr filter pull select mutate across everything
+#' @importFrom rlang .data
+#' @importFrom stats setNames
+#' @importFrom tibble tibble
+#' @importFrom flextable flextable width align bold fontsize hline_top
 #'
+#' @examples
+#' \dontrun{
+#' tab_protocole_station(
+#'   tab_protocole,
+#'   code_ope == 4969,
+#'   tps_passage_peche)
+#' }
+
 tab_protocole_station <-
-  function(df_tab, code_ope) {
-    # type protocole
+  function(df_tab, code_ope, tps_passage_peche = NULL) {
     protocole <-
       df_tab |>
-      dplyr::filter(ope_id == code_ope) |>
-      dplyr::pull(pro_libelle) |>
+      dplyr::filter(.data$ope_id == code_ope) |>
+      dplyr::pull(.data$pro_libelle) |>
       unique()
-
-    # pour temps peche
 
     temps_peche <-
       if (grepl("points", protocole)) {
         df_tab |>
-          dplyr::filter(ope_id == code_ope) |>
-          dplyr::pull(odp_duree_peche)
+          dplyr::filter(.data$ope_id == code_ope) |>
+          dplyr::pull(.data$odp_duree_peche)
       } else {
         tps_passage_peche |>
-          dplyr::filter(ope_id == code_ope) |>
-          dplyr::pull(tps_total)
+          dplyr::filter(.data$ope_id == code_ope) |>
+          dplyr::pull(.data$tps_total)
       }
 
-    # pour nb de points
     nb_pts_std <-
       if (grepl("points", protocole)) {
         df_tab |>
-          dplyr::filter(ope_id == code_ope) |>
-          dplyr::select(tpe_libelle, grp_nombre) |>
+          dplyr::filter(.data$ope_id == code_ope) |>
+          dplyr::select("tpe_libelle", "grp_nombre") |>
           unique() |>
-          dplyr::filter(tpe_libelle == 'Points standards') |>
-          dplyr::pull(grp_nombre)
+          dplyr::filter(.data$tpe_libelle == "Points standards") |>
+          dplyr::pull(.data$grp_nombre)
       } else {
         NA
       }
@@ -47,55 +56,56 @@ tab_protocole_station <-
       if (grepl("points", protocole)) {
         pts_comp <-
           df_tab |>
-          dplyr::filter(ope_id == code_ope) |>
-          dplyr::select(tpe_libelle, grp_nombre) |>
+          dplyr::filter(.data$ope_id == code_ope) |>
+          dplyr::select("tpe_libelle", "grp_nombre") |>
           unique() |>
-          dplyr::filter(tpe_libelle == 'Points compl\u00e9mentaires') |>
-          dplyr::pull(grp_nombre)
+          dplyr::filter(.data$tpe_libelle == "Points compl\u00e9mentaires") |>
+          dplyr::pull(.data$grp_nombre)
 
-        if (length(pts_comp) == 0) pts_comp <- NA
+        if (length(pts_comp) == 0) {
+          pts_comp <- NA
+        }
+        pts_comp
       } else {
         NA
       }
 
-    dplyr::tibble(
-      `Objectifs de pêche` = tab_protocole |>
-        dplyr::filter(ope_id == code_ope) |>
-        dplyr::pull(obj_libelle) |>
+    tibble::tibble(
+      objectifs = df_tab |>
+        dplyr::filter(.data$ope_id == code_ope) |>
+        dplyr::pull(.data$obj_libelle) |>
         unique() |>
         toString(),
-      `Protocole` = tab_protocole |>
-        dplyr::filter(ope_id == code_ope) |>
-        dplyr::pull(pro_libelle) |>
+      protocole_lib = df_tab |>
+        dplyr::filter(.data$ope_id == code_ope) |>
+        dplyr::pull(.data$pro_libelle) |>
         unique() |>
         toString(),
-      `Temps total (min)` = temps_peche,
-      `Moyen de prospection` = tab_protocole |>
-        dplyr::filter(ope_id == code_ope) |>
-        dplyr::pull(mop_libelle) |>
+      temps_total = temps_peche,
+      moyen_prosp = df_tab |>
+        dplyr::filter(.data$ope_id == code_ope) |>
+        dplyr::pull(.data$mop_libelle) |>
         unique(),
-      `Nombre de points standards` = nb_pts_std,
-      `Nombre de points complémentaires` = nb_pts_comp,
-      `Commanditaire` = tab_protocole |>
-        dplyr::filter(ope_id == code_ope) |>
-        dplyr::pull(commanditaire) |>
+      nb_std = nb_pts_std,
+      nb_comp = nb_pts_comp,
+      commanditaire = df_tab |>
+        dplyr::filter(.data$ope_id == code_ope) |>
+        dplyr::pull(.data$commanditaire) |>
         unique(),
-      `Opérateur` = tab_protocole |>
-        dplyr::filter(ope_id == code_ope) |>
-        dplyr::pull(operateur_peche) |>
+      operateur = df_tab |>
+        dplyr::filter(.data$ope_id == code_ope) |>
+        dplyr::pull(.data$operateur_peche) |>
         unique()
     ) |>
       unique() |>
       dplyr::mutate(
-        Commanditaire = gsub(
-          x = Commanditaire,
+        commanditaire = gsub(
+          x = .data$commanditaire,
           "OFFICE FRANCAIS DE LA BIODIVERSITE - ",
           replacement = ""
-        )
-      ) |>
-      dplyr::mutate(
-        `Opérateur` = gsub(
-          x = `Opérateur`,
+        ),
+        operateur = gsub(
+          x = .data$operateur,
           "OFFICE FRANCAIS DE LA BIODIVERSITE - ",
           replacement = ""
         )
@@ -106,10 +116,20 @@ tab_protocole_station <-
           ~ ifelse(is.na(.) | . == "NA", "-", .)
         )
       ) |>
+      stats::setNames(c(
+        "Objectifs de p\u00eache",
+        "Protocole",
+        "Temps total (min)",
+        "Moyen de prospection",
+        "Nombre de points standards",
+        "Nombre de points compl\u00e9mentaires",
+        "Commanditaire",
+        "Op\u00e9rateur"
+      )) |>
       flextable::flextable() |>
       flextable::width(width = 0.9) |>
-      flextable::align(align = 'left') |>
-      flextable::bold(part = 'header') |>
-      flextable::fontsize(size = 7.5, part = c("all")) |>
-      flextable::hline_top(part = 'all')
+      flextable::align(align = "left") |>
+      flextable::bold(part = "header") |>
+      flextable::fontsize(size = 7.5, part = "all") |>
+      flextable::hline_top(part = "all")
   }

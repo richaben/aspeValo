@@ -1,6 +1,6 @@
 #' Création d'une/ou plusieurs fiche(s) opération(s) pour station(s)
 #'
-#' @description Version 2 de [create_fiche_ope_station()], avec option de conversion en PDF.
+#' @description Nouvelle version avec option de conversion en PDF.
 #'
 #' @param code_station_pp vecteur de codes station + point de prélèvement (ex : "03270390_005"),
 #'   obtenus via [mef_creer_table_fiches()]

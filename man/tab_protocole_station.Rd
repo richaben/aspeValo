@@ -4,16 +4,26 @@
 \alias{tab_protocole_station}
 \title{Mise en forme tableau protocole operation}
 \usage{
-tab_protocole_station(df_tab, code_ope)
+tab_protocole_station(df_tab, code_ope, tps_passage_peche = NULL)
 }
 \arguments{
 \item{df_tab}{dataframe `tab_protocole` généré avec la fonction `mef_creer_table_fiches()`}
 
 \item{code_ope}{numéro de l'opération pour filtre}
+
+\item{tps_passage_peche}{dataframe `tps_passage_peche` généré avec la fonction `mef_creer_table_fiches()`}
 }
 \value{
 un tableau au format flextable
 }
 \description{
 Mise en forme tableau protocole operation
+}
+\examples{
+\dontrun{
+tab_protocole_station(
+  tab_protocole,
+  code_ope == 4969,
+  tps_passage_peche)
+}
 }

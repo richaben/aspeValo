@@ -7,6 +7,7 @@
 #' @export
 #'
 #' @importFrom dplyr left_join select mutate recode
+#' @importFrom rlang .data
 #' @importFrom stats setNames
 #'
 #' @examples
@@ -35,45 +36,44 @@ mef_ajouter_habitat <- function(df) {
     dplyr::left_join(
       operation_donnees_environnementales %>%
         dplyr::select(
-          ode_profondeur_moyenne_station,
-          ode_observation_vegetation,
-          ode_observation_vegetation,
-          ode_hab_id,
-          ode_ope_id
+          "ode_profondeur_moyenne_station",
+          "ode_observation_vegetation",
+          "ode_hab_id",
+          "ode_ope_id"
         ),
       by = c('ope_id' = 'ode_ope_id')
     ) %>%
     dplyr::left_join(habitat, by = c('ode_hab_id' = 'hab_id')) %>%
-    dplyr::select(-ode_hab_id) %>%
+    dplyr::select(-"ode_hab_id") %>%
     dplyr::mutate(
-      hab_sin_id = dplyr::recode(hab_sin_id, !!!sin_recode),
-      hab_omr_id = dplyr::recode(hab_omr_id, !!!omr_recode),
+      hab_sin_id = dplyr::recode(.data$hab_sin_id, !!!sin_recode),
+      hab_omr_id = dplyr::recode(.data$hab_omr_id, !!!omr_recode),
       hab_tya_id_trous_fosses = dplyr::recode(
-        hab_tya_id_trous_fosses,
+        .data$hab_tya_id_trous_fosses,
         !!!tya_recode
       ),
       hab_tya_id_sous_berges = dplyr::recode(
-        hab_tya_id_sous_berges,
+        .data$hab_tya_id_sous_berges,
         !!!tya_recode
       ),
       hab_tya_id_abris_rocheux = dplyr::recode(
-        hab_tya_id_abris_rocheux,
+        .data$hab_tya_id_abris_rocheux,
         !!!tya_recode
       ),
       hab_tya_id_embacles_souches = dplyr::recode(
-        hab_tya_id_embacles_souches,
+        .data$hab_tya_id_embacles_souches,
         !!!tya_recode
       ),
       hab_tya_id_abri_vegetal_aquatique = dplyr::recode(
-        hab_tya_id_abri_vegetal_aquatique,
+        .data$hab_tya_id_abri_vegetal_aquatique,
         !!!tya_recode
       ),
       hab_tya_id_vegetation_bordure = dplyr::recode(
-        hab_tya_id_vegetation_bordure,
+        .data$hab_tya_id_vegetation_bordure,
         !!!tya_recode
       ),
       hab_tys_id_vegetation_aquatique = dplyr::recode(
-        hab_tys_id_vegetation_aquatique,
+        .data$hab_tys_id_vegetation_aquatique,
         !!!tys_recode
       )
     )
