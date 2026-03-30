@@ -1,4 +1,22 @@
-mef_ajouter_habitat <- function(passerelle) {
+#' Ajoute les données habitats à un dataframe avec les données aspe
+#'
+#' @param df un dataframe aspe issu de la fonction [aspe::mef_creer_passerelle()]
+#' ou [aspeCQFD::mef_creer_table_fiches()]
+#'
+#' @return un dataframe avec les données habitats
+#' @export
+#'
+#' @importFrom dplyr left_join select mutate recode
+#' @importFrom stats setNames
+#'
+#' @examples
+#' \dontrun{
+#' df <-
+#'   aspe::mef_creer_passerelle() %>%
+#'   mef_ajouter_habitat()
+#' }
+#'
+mef_ajouter_habitat <- function(df) {
   sin_recode <- stats::setNames(ref_sinuosite$sin_libelle, ref_sinuosite$sin_id)
   omr_recode <- stats::setNames(
     ref_ombrage_riviere$omr_libelle,
@@ -13,7 +31,7 @@ mef_ajouter_habitat <- function(passerelle) {
     ref_type_abondance_saumon$tys_id
   )
 
-  passerelle %>%
+  df %>%
     dplyr::left_join(
       operation_donnees_environnementales %>%
         dplyr::select(

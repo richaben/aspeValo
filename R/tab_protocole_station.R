@@ -1,4 +1,4 @@
-make_tab_protocole <-
+tab_protocole_station <-
   function(df_tab, code_ope) {
     # type protocole
     protocole <-

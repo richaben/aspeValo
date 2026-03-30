@@ -23,6 +23,7 @@
 #' }
 
 mef_creer_table_fiches <- function(code_station_pp = NULL) {
+  # filter objectifs réseaux RCS, RHP, RRP
   reseaux <- c(
     "RCS \u2013 R\u00e9seau de Contr\u00f4le de Surveillance",
     "RHP \u2013 R\u00e9seau Hydrobiologique Piscicole",
@@ -33,7 +34,7 @@ mef_creer_table_fiches <- function(code_station_pp = NULL) {
     aspe::mef_creer_passerelle() |>
     mef_ajouter_codes_sandre_pp()
 
-  # filtrer sur les stations demandees si renseignees
+  # filtrer sur les stations sélectionnées (code_station_pp)
   if (!is.null(code_station_pp)) {
     code_stations_abs <- setdiff(code_station_pp, passerelle$code_sta_pp)
     if (length(code_stations_abs) > 0) {
@@ -53,10 +54,10 @@ mef_creer_table_fiches <- function(code_station_pp = NULL) {
       dplyr::distinct()
   }
 
+  ### construction du tableau `infos_stations` pour les fiches -------------
+
   tab_info_sta <-
     passerelle |>
-    #aspe::mef_ajouter_objectif() |>
-    #dplyr::filter(.data$obj_libelle %in% reseaux) |>
     dplyr::select(-c("pre_id", "lop_id")) |>
     dplyr::distinct() |>
     aspe::mef_ajouter_ope_date() |>
@@ -158,75 +159,76 @@ mef_creer_table_fiches <- function(code_station_pp = NULL) {
   tab_info_sta
 
   ### construction du tableau protocole pour les fiches -------------
+
   tab_protocole <-
-    passerelle %>%
+    passerelle |>
     aspe::mef_ajouter_ope_date() |>
-    select(code_sta_pp, sta_libelle_sandre, ope_id, pre_id, annee) %>%
-    unique() %>%
-    aspe::mef_ajouter_intervenants() %>%
+    dplyr::select(code_sta_pp, sta_libelle_sandre, ope_id, pre_id, annee) |>
+    unique() |>
+    aspe::mef_ajouter_intervenants() |>
     dplyr::select(
       -operateur_ofb,
       -commanditaire_ofb,
       -validation_ofb,
-      -starts_with('ope_int_id')
-    ) %>%
-    aspe::mef_ajouter_objectif() %>%
-    aspe::mef_ajouter_type_protocole() %>%
+      -tidyselect::starts_with('ope_int_id')
+    ) |>
+    aspe::mef_ajouter_objectif() |>
+    aspe::mef_ajouter_type_protocole() |>
     # jointure operation peche + moyen prospection
-    left_join(
-      y = operation_description_peche %>%
-        rename(ope_id = odp_ope_id, mop_id = odp_mop_id)
-    ) %>%
-    left_join(
-      y = ref_moyen_prospection %>%
-        select(mop_id, mop_libelle)
-    ) %>%
-    dplyr::select(-mop_id) %>%
-    aspe::mef_ajouter_type_prelevement() %>%
-    aspe::mef_ajouter_groupe_points() %>%
-    left_join(passage, by = c('pre_id' = 'pas_id')) %>%
-    mutate(
-      grp_tgp_id = recode(
+    dplyr::left_join(
+      y = operation_description_peche |>
+        dplyr::rename(ope_id = odp_ope_id, mop_id = odp_mop_id)
+    ) |>
+    dplyr::left_join(
+      y = ref_moyen_prospection |>
+        dplyr::select(mop_id, mop_libelle)
+    ) |>
+    dplyr::select(-mop_id) |>
+    aspe::mef_ajouter_type_prelevement() |>
+    aspe::mef_ajouter_groupe_points() |>
+    dplyr::left_join(passage, by = c('pre_id' = 'pas_id')) |>
+    dplyr::mutate(
+      grp_tgp_id = dplyr::recode(
         grp_tgp_id,
         !!!setNames(
           ref_type_groupe_points$tgp_libelle,
           ref_type_groupe_points$tgp_id
         )
       ),
-      tpe_libelle = case_when(
+      tpe_libelle = dplyr::case_when(
         tpe_libelle == 'Passage' ~ paste0(tpe_libelle, '#', pas_numero),
         tpe_libelle == 'Groupe de points' ~ grp_tgp_id,
         TRUE ~ tpe_libelle
       ),
-      odp_mom_id = recode(
+      odp_mom_id = dplyr::recode(
         odp_mom_id,
         !!!setNames(ref_modele_materiel$mom_libelle, ref_modele_materiel$mom_id)
       )
-    ) %>%
-    mutate(
-      odp_ted_id = recode(
+    ) |>
+    dplyr::mutate(
+      odp_ted_id = dplyr::recode(
         odp_ted_id,
         !!!setNames(ref_tendance_debit$ted_libelle, ref_tendance_debit$ted_id)
       ),
-      odp_tur_id = recode(
+      odp_tur_id = dplyr::recode(
         odp_tur_id,
         !!!setNames(ref_turbidite$tur_libelle, ref_turbidite$tur_id)
       ),
-      odp_coh_id = recode(
+      odp_coh_id = dplyr::recode(
         odp_coh_id,
         !!!setNames(
           ref_condition_hydrologique$coh_libelle,
           ref_condition_hydrologique$coh_id
         )
       )
-    ) %>%
-    left_join(
-      operation_donnees_environnementales %>%
+    ) |>
+    dplyr::left_join(
+      operation_donnees_environnementales |>
         dplyr::select(ope_id = ode_ope_id, ode_profondeur_moyenne_station)
-    ) %>%
-    left_join(
-      operation %>%
-        select(
+    ) |>
+    dplyr::left_join(
+      operation |>
+        dplyr::select(
           ope_id,
           ope_section_mouillee,
           ope_durete_totale,
@@ -239,15 +241,166 @@ mef_creer_table_fiches <- function(code_station_pp = NULL) {
   ### construction du tableau `temps de peche` pour les fiches -------------
 
   tps_passage_peche <-
-    prelevement_elementaire %>%
-    dplyr::rename(ope_id = pre_ope_id) %>%
-    dplyr::filter(ope_id %in% unique(tab_protocole$ope_id)) %>%
-    dplyr::arrange(ope_id, pre_id) %>%
-    dplyr::group_by(ope_id) %>%
-    dplyr::summarise(tps_total = sum(pre_duree), nb_passage = dplyr::n()) %>%
+    prelevement_elementaire |>
+    dplyr::rename(ope_id = pre_ope_id) |>
+    dplyr::filter(ope_id %in% unique(tab_protocole$ope_id)) |>
+    dplyr::arrange(ope_id, pre_id) |>
+    dplyr::group_by(ope_id) |>
+    dplyr::summarise(tps_total = sum(pre_duree), nb_passage = dplyr::n()) |>
     dplyr::ungroup()
 
   tps_passage_peche
 
   ### construction du tableau `description stationnelle` pour les fiches -------------
+  tab_morpho_facies <-
+    passerelle |>
+    dplyr::select(code_sta_pp, sta_libelle_sandre, ope_id) |>
+    unique() |>
+    mef_ajouter_facies()
+
+  ### construction du tableau `description stationnelle` pour les fiches -------------
+  tab_morpho_habitat <-
+    passerelle |>
+    dplyr::select(code_sta_pp, sta_libelle_sandre, ope_id) |>
+    dplyr::distinct() |>
+    mef_ajouter_habitat() |>
+    dplyr::select(
+      -ode_profondeur_moyenne_station,
+      -hab_tys_id_vegetation_aquatique
+    )
+
+  ### construction du tableau `peuplement` pour les fiches -------------
+
+  tab_peuplement <-
+    passerelle |>
+    aspe::mef_ajouter_ope_date() |>
+    # jointure lot poissons
+    dplyr::left_join(
+      y = lot_poissons |>
+        select(
+          lop_id,
+          esp_id = lop_esp_id,
+          lop_effectif,
+          lop_poids,
+          lop_poids_estime
+        )
+    ) |>
+    # jointure noms esp
+    dplyr::left_join(
+      y = ref_espece |>
+        select(esp_id, esp_code_alternatif, esp_nom_commun)
+    ) |>
+    # remove esp_id
+    dplyr::select(-esp_id) |>
+    dplyr::select(
+      code_sta_pp,
+      sta_libelle_sandre,
+      ope_id,
+      annee,
+      pre_id,
+      lop_id,
+      esp_code_alternatif,
+      esp_nom_commun,
+      lop_effectif,
+      lop_poids,
+      lop_poids_estime
+    ) |>
+    dplyr::distinct()
+
+  ### construction du tableau `peuplement historique mesure_indiv` pour les fiches -------------
+
+  tab_peuplement_historique <-
+    tab_peuplement |>
+    #dplyr::filter(between(annee, 2007, annee_selection_ope-1)) |>
+    dplyr::select(
+      code_sta_pp,
+      sta_libelle_sandre,
+      annee,
+      ope_id,
+      lop_id,
+      esp_code_alternatif,
+      esp_nom_commun
+    ) |>
+    dplyr::left_join(y = mesure_individuelle |> rename(lop_id = mei_lop_id))
+
+  ### construction du tableau `IPR` pour les fiches -------------
+  col_ipr <- setNames(
+    c("#1f78b4", "#b2df8a", "#ffff33", "#ff7f00", "#e41a1c"),
+    c("Très bon", 'Bon', 'Moyen', 'Médiocre', 'Mauvais')
+  )
+
+  data_for_ipr <-
+    passerelle |>
+    aspe::mef_ajouter_ope_date() |>
+    select(code_sta_pp, sta_libelle_sandre, ope_id, annee) |>
+    dplyr::distinct() |>
+    aspe::mef_ajouter_ipr(passerelle = .) |>
+    unique() |>
+    left_join(aspe::classe_ipr) |>
+    mutate(
+      col_ipr_classe = recode(cli_libelle, !!!col_ipr),
+      cli_libelle = factor(
+        cli_libelle,
+        ordered = T,
+        levels = c("Très bon", "Bon", "Moyen", "Médiocre", "Mauvais")
+      )
+    )
+
+  ### construction du tableau `IPR data var envi` pour les fiches -------------
+
+  tab_data_calcul_ipr <-
+    operation_ipr |>
+    dplyr::filter(opi_ope_id == unique(passerelle$ope_id)) |>
+    dplyr::select(
+      opi_ope_id,
+      `Altitude (m)` = opi_param_alt,
+      `Surface du bassin versant amont (km²)` = opi_param_sbv,
+      `Unité hydrographique` = opi_param_bassin,
+      `Distance à la source (km)` = opi_param_ds,
+      `Température moyenne en janvier (°C)` = opi_param_tjanvier,
+      `Température moyenne en juillet (°C)` = opi_param_tjuillet,
+      `Surface échantillonnée (m²)` = opi_param_surf,
+      `Largeur de la lame d'eau (m)` = opi_param_lar,
+      `Profondeur moyenne de la station (m)` = opi_param_prof,
+      `Pente IGN du cours d'eau (‰)` = opi_param_pent,
+      `Date de calcul de l'IPR` = opi_date_execution,
+      `Version du SEEE utilisée` = opi_version_script
+    )
+
+  ### Tableau proba IPR
+  tab_proba_ipr <-
+    probabilite_presence_ipr |>
+    dplyr::filter(ppi_opi_ope_id %in% unique(passerelle$ope_id)) |>
+    dplyr::rename(ope_id = ppi_opi_ope_id, esp_id = ppi_esp_id) |>
+    dplyr::left_join(
+      y = ref_espece |>
+        dplyr::select(esp_id, esp_code_alternatif, esp_nom_commun)
+    ) |>
+    dplyr::mutate(
+      esp_code_alternatif2 = paste0(
+        esp_nom_commun,
+        " (",
+        esp_code_alternatif,
+        ")"
+      )
+    ) |>
+    dplyr::left_join(
+      passerelle |>
+        dplyr::select(ope_id, sta_libelle_sandre, code_sta_pp) |>
+        dplyr::distinct()
+    ) |>
+    dplyr::mutate(
+      label_station = glue::glue(
+        "Station n°{code_sta_pp} -\n{sta_libelle_sandre}"
+      )
+    ) |>
+    dplyr::mutate(
+      presence = ifelse(
+        test = (ppi_param_effectif > 0),
+        yes = "Présence",
+        no = "Absence"
+      )
+    )
 }
+
+aspe::ip_completer_classes_couleur(classe_ipr)

@@ -1,4 +1,20 @@
-mef_ajouter_facies <- function(passerelle) {
+#' Ajoute les données de facies à un dataframe
+#'
+#' @param df un dataframe issu de la fonction [aspe::mef_creer_passerelle()]
+#'
+#' @return un dataframe avec les données de facies
+#' @export
+#'
+#' @importFrom dplyr left_join rename mutate recode
+#' @importFrom stats setNames
+#'
+#' @examples
+#' \dontrun{
+#' df <-
+#'  aspe::mef_creer_passerelle() %>%
+#'  mef_ajouter_facies()
+#'  }
+mef_ajouter_facies <- function(df) {
   tyf_recode <- stats::setNames(
     ref_type_facies$tyf_libelle,
     ref_type_facies$tyf_id
@@ -16,7 +32,7 @@ mef_ajouter_facies <- function(passerelle) {
     ref_type_colmatage$tyc_id
   )
 
-  passerelle %>%
+  df %>%
     dplyr::left_join(
       facies %>% dplyr::rename(ope_id = fac_ode_ope_id),
       relationship = "many-to-many"
