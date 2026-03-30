@@ -37,13 +37,6 @@ utils::globalVariables(c(
   "ref_type_facies",
   "ref_type_groupe_points",
   "ref_vegetation_dominante",
-  # Sorties de tibble::lst() dans mef_creer_table_fiches()
-  "aspe_table_fiches",
-  "aspe_table_fiches_ope_env",
-  "aspe_table_fiches_peuplement",
-  "aspe_table_fiches_ipr",
-  "aspe_table_fiches_ipr_env",
-  "aspe_table_proba_esp_ipr",
   # Divers
   "rownb",
   "ope_eta_id",

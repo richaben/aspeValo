@@ -27,6 +27,8 @@
 mef_creer_table_fiches <- function(code_station_pp = NULL) {
   cli::cli_h1("Cr\u00e9ation des donn\u00e9es pour les fiches op\u00e9rations")
 
+  cli::cli_progress_step("table passerelle aspe")
+
   # filter objectifs réseaux RCS, RHP, RRP
   reseaux <- c(
     "RCS \u2013 R\u00e9seau de Contr\u00f4le de Surveillance",
@@ -162,8 +164,6 @@ mef_creer_table_fiches <- function(code_station_pp = NULL) {
         )
     )
 
-  tab_info_sta
-
   ### construction du tableau protocole pour les fiches -------------
 
   cli::cli_progress_step("table protocole")
@@ -171,7 +171,13 @@ mef_creer_table_fiches <- function(code_station_pp = NULL) {
   tab_protocole <-
     passerelle |>
     aspe::mef_ajouter_ope_date() |>
-    dplyr::select("code_sta_pp", "sta_libelle_sandre", "ope_id", "pre_id", "annee") |>
+    dplyr::select(
+      "code_sta_pp",
+      "sta_libelle_sandre",
+      "ope_id",
+      "pre_id",
+      "annee"
+    ) |>
     unique() |>
     aspe::mef_ajouter_intervenants() |>
     dplyr::select(
@@ -204,7 +210,11 @@ mef_creer_table_fiches <- function(code_station_pp = NULL) {
         )
       ),
       tpe_libelle = dplyr::case_when(
-        .data$tpe_libelle == 'Passage' ~ paste0(.data$tpe_libelle, '#', .data$pas_numero),
+        .data$tpe_libelle == 'Passage' ~ paste0(
+          .data$tpe_libelle,
+          '#',
+          .data$pas_numero
+        ),
         .data$tpe_libelle == 'Groupe de points' ~ .data$grp_tgp_id,
         TRUE ~ .data$tpe_libelle
       ),
@@ -244,8 +254,6 @@ mef_creer_table_fiches <- function(code_station_pp = NULL) {
         )
     )
 
-  tab_protocole
-
   ### construction du tableau `temps de peche` pour les fiches -------------
   cli::cli_progress_step("table infos peche")
 
@@ -255,10 +263,11 @@ mef_creer_table_fiches <- function(code_station_pp = NULL) {
     dplyr::filter(.data$ope_id %in% unique(tab_protocole$ope_id)) |>
     dplyr::arrange(.data$ope_id, .data$pre_id) |>
     dplyr::group_by(.data$ope_id) |>
-    dplyr::summarise(tps_total = sum(.data$pre_duree), nb_passage = dplyr::n()) |>
+    dplyr::summarise(
+      tps_total = sum(.data$pre_duree),
+      nb_passage = dplyr::n()
+    ) |>
     dplyr::ungroup()
-
-  tps_passage_peche
 
   ### construction du tableau `description stationnelle` pour les fiches -------------
   cli::cli_progress_step("table infos facies & habitats")
@@ -347,7 +356,7 @@ mef_creer_table_fiches <- function(code_station_pp = NULL) {
     c("Tr\u00e8s bon", 'Bon', 'Moyen', 'M\u00e9diocre', 'Mauvais')
   )
 
-  data_for_ipr <-
+  tab_ipr_operation <-
     passerelle |>
     aspe::mef_ajouter_ope_date() |>
     dplyr::select("code_sta_pp", "sta_libelle_sandre", "ope_id", "annee") |>
@@ -368,7 +377,7 @@ mef_creer_table_fiches <- function(code_station_pp = NULL) {
 
   tab_data_calcul_ipr <-
     operation_ipr |>
-    dplyr::filter(.data$opi_ope_id == unique(passerelle$ope_id)) |>
+    dplyr::filter(.data$opi_ope_id %in% unique(passerelle$ope_id)) |>
     dplyr::select(
       "opi_ope_id",
       "opi_param_alt",
@@ -385,22 +394,22 @@ mef_creer_table_fiches <- function(code_station_pp = NULL) {
       "opi_version_script"
     ) |>
     dplyr::rename(
-      "Altitude (m)"                                    = "opi_param_alt",
-      "Surface du bassin versant amont (km\u00b2)"      = "opi_param_sbv",
-      "Unit\u00e9 hydrographique"                       = "opi_param_bassin",
-      "Distance \u00e0 la source (km)"                  = "opi_param_ds",
-      "Temp\u00e9rature moyenne en janvier (\u00b0C)"   = "opi_param_tjanvier",
-      "Temp\u00e9rature moyenne en juillet (\u00b0C)"   = "opi_param_tjuillet",
-      "Surface \u00e9chantillonn\u00e9e (m\u00b2)"      = "opi_param_surf",
-      "Largeur de la lame d'eau (m)"                    = "opi_param_lar",
-      "Profondeur moyenne de la station (m)"             = "opi_param_prof",
-      "Pente IGN du cours d'eau (\u2030)"               = "opi_param_pent",
-      "Date de calcul de l'IPR"                         = "opi_date_execution",
-      "Version du SEEE utilis\u00e9e"                   = "opi_version_script"
+      "Altitude (m)" = "opi_param_alt",
+      "Surface du bassin versant amont (km\u00b2)" = "opi_param_sbv",
+      "Unit\u00e9 hydrographique" = "opi_param_bassin",
+      "Distance \u00e0 la source (km)" = "opi_param_ds",
+      "Temp\u00e9rature moyenne en janvier (\u00b0C)" = "opi_param_tjanvier",
+      "Temp\u00e9rature moyenne en juillet (\u00b0C)" = "opi_param_tjuillet",
+      "Surface \u00e9chantillonn\u00e9e (m\u00b2)" = "opi_param_surf",
+      "Largeur de la lame d'eau (m)" = "opi_param_lar",
+      "Profondeur moyenne de la station (m)" = "opi_param_prof",
+      "Pente IGN du cours d'eau (\u2030)" = "opi_param_pent",
+      "Date de calcul de l'IPR" = "opi_date_execution",
+      "Version du SEEE utilis\u00e9e" = "opi_version_script"
     )
 
   ### Tableau proba IPR
-  tab_proba_ipr <-
+  tab_ipr_proba <-
     probabilite_presence_ipr |>
     dplyr::filter(.data$ppi_opi_ope_id %in% unique(passerelle$ope_id)) |>
     dplyr::rename(ope_id = "ppi_opi_ope_id", esp_id = "ppi_esp_id") |>
@@ -435,11 +444,15 @@ mef_creer_table_fiches <- function(code_station_pp = NULL) {
     )
 
   tibble::lst(
-    aspe_table_fiches,
-    aspe_table_fiches_ope_env,
-    aspe_table_fiches_peuplement,
-    aspe_table_fiches_ipr,
-    aspe_table_fiches_ipr_env,
-    aspe_table_proba_esp_ipr
+    tab_info_sta,
+    tab_protocole,
+    tab_morpho_facies,
+    tab_morpho_habitat,
+    tps_passage_peche,
+    tab_peuplement,
+    tab_peuplement_historique,
+    tab_ipr_operation,
+    tab_data_calcul_ipr,
+    tab_ipr_proba
   )
 }
