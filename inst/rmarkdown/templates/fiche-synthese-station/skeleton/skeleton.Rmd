@@ -19,7 +19,7 @@ editor_options:
 ---
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE)
+knitr::opts_chunk$set(echo = TRUE, message=FALSE, warning=FALSE)
 knitr::knit_hooks$set(crop = knitr::hook_pdfcrop)
 
 tab_info_sta <- aspe_data[[1]]
@@ -189,7 +189,7 @@ Les graphiques ci-dessous détaillent les taxons capturés en termes de densité
 
 ### Le peuplement
 
-```{r plot_densite_biomasse, echo=FALSE, dpi=300, fig.height=6,fig.width=9}
+```{r plot_densite_biomasse, echo=FALSE, dpi=300, fig.height=5, fig.width=9}
 plot_densite_biomasse_ope(tab_effectif_captures)
 ```
 
@@ -204,9 +204,21 @@ Ce graphique présente la taille des individus capturés lors de l'opération, r
 
 ### Opérations précédentes
 
-```{r historique_ope, echo=FALSE, dpi=300,fig.height=3,fig.width=6.5,out.width='75%'}
-```
+```{r historique_prog_proto, echo=FALSE, dpi=300,fig.height=5, fig.width=6.5,out.width='75%'}
 
+patchwork::wrap_plots(
+  df_test$tab_info_sta |>
+    dplyr::filter(code_sta_pp == "03178660_005") |>
+    dplyr::filter(.data$annee <= params$code_annee) |>
+    plot_programmation(),
+  df_test$tab_protocole |>
+    dplyr::filter(code_sta_pp == "03178660_005") |>
+    dplyr::filter(.data$annee <= params$code_annee) |>
+    plot_protocole(),
+  ncol = 1
+)
+
+```
 
 
 ### Historique pour le peuplement
