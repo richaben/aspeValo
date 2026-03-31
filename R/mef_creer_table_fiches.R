@@ -142,7 +142,12 @@ mef_creer_table_fiches <- function(code_station_pp = NULL) {
     ) |>
     dplyr::left_join(
       operation |>
-        dplyr::select("ope_id", "ope_eta_id", "ope_niq_id") |>
+        dplyr::select(
+          "ope_id",
+          "ope_eta_id",
+          "ope_niq_id",
+          "ope_commentaire"
+        ) |>
         dplyr::mutate(
           ope_eta_id = dplyr::recode(
             ope_eta_id,
@@ -373,13 +378,33 @@ mef_creer_table_fiches <- function(code_station_pp = NULL) {
       )
     )
 
+  col_ipr_classe <-
+    classe_ipr %>%
+    dplyr::filter(cli_altitude_min != 500 | is.na(cli_altitude_min)) %>%
+    dplyr::select(cli_classe, cli_libelle, cli_borne_inf, cli_borne_sup) %>%
+    unique() %>%
+    dplyr::mutate(
+      col_ipr_classe = dplyr::recode(cli_libelle, !!!col_ipr),
+      cli_libelle = factor(
+        cli_libelle,
+        ordered = T,
+        levels = c("Tr\u00e8s bon", "Bon", "Moyen", "M\u00e9diocre", "Mauvais")
+      )
+    ) %>%
+    dplyr::mutate(
+      cli_borne_sup = dplyr::case_when(
+        cli_borne_sup == 99 ~ 60,
+        TRUE ~ cli_borne_sup
+      )
+    )
+
   ### construction du tableau `IPR data var envi` pour les fiches -------------
 
   tab_data_calcul_ipr <-
     operation_ipr |>
     dplyr::filter(.data$opi_ope_id %in% unique(passerelle$ope_id)) |>
     dplyr::select(
-      "opi_ope_id",
+      "ope_id" = "opi_ope_id",
       "opi_param_alt",
       "opi_param_sbv",
       "opi_param_bassin",
@@ -441,7 +466,8 @@ mef_creer_table_fiches <- function(code_station_pp = NULL) {
         yes = "Pr\u00e9sence",
         no = "Absence"
       )
-    )
+    ) |>
+    aspe::mef_ajouter_ope_date()
 
   tibble::lst(
     tab_info_sta,
@@ -453,6 +479,7 @@ mef_creer_table_fiches <- function(code_station_pp = NULL) {
     tab_peuplement_historique,
     tab_ipr_operation,
     tab_data_calcul_ipr,
-    tab_ipr_proba
+    tab_ipr_proba,
+    col_ipr_classe
   )
 }

@@ -32,6 +32,7 @@ tab_peuplement_historique <- aspe_data[[7]]
 tab_ipr_operation <- aspe_data[[8]]
 tab_data_calcul_ipr <- aspe_data[[9]]
 tab_ipr_proba <- aspe_data[[10]]
+col_ipr_classe <- aspe_data[[11]]
 ```
 
 \newpage
@@ -270,9 +271,76 @@ if(nrow(resultat_taille)>0) {
 
 # Indice Poisson Rivière (IPR)
 
+```{r ipr, echo=FALSE}
+data_ipr_station <-
+  tab_ipr_operation |>
+  dplyr::filter(.data$code_sta_pp == params$code_station) |>
+  dplyr::filter(.data$annee <= params$code_annee)
+
+ipr_annee <-
+  tab_ipr_operation %>%
+  dplyr::filter(.data$ope_id == params$code_ope)
+
+note_ipr_ope <- round(ipr_annee$ipr,2)
+classe_ipr_ope <- ipr_annee$cli_libelle
+id_classe_ipr_ope <- ipr_annee$cli_classe
+
+commentaire_ipr <-
+  tab_info_sta %>%
+  dplyr::filter(.data$ope_id == params$code_ope) %>%
+  dplyr::pull(ope_commentaire)
+```
+
 ### Résultats de l'indice IPR pour l'opération
 
+La note de l'IPR pour cette opération est de **`r note_ipr_ope`**, et appartient à la classe **`r classe_ipr_ope`** (**n° `r id_classe_ipr_ope`**).
+
+Commentaires sur l'IPR : *`r commentaire_ipr`*
+
 ### Historique de l'indice IPR sur la station
+
+Les graphiques ci-dessous présentent (a) l'évolution de l'indice IPR au cours du temps sur la station, et (b) les présences/absences des taxons en regard de leur probabilité de présence avec le calcul de l'IPR. Lorsque la station obtient une bonne note IPR, les taxons avec les plus fortes probabilités de présence (en haut du graphique) sont observés **présents** (couleur verte), tandis ceux avec les faibles probabilités sont attendus **absents** (couleur rose).
+
+```{r ipr_graphs, echo=FALSE, dpi=300, fig.height=5.5,fig.width=11,out.width='95%'}
+
+graph_ipr_station <-
+  tab_ipr_operation |>
+  dplyr::filter(.data$code_sta_pp == params$code_station) |>
+  plot_ipr_evolution(tab_param_ipr = col_ipr_classe)
+
+graph_proba_ope <-
+  plot_ipr_proba(tab_ipr_proba, code_ope = params$code_ope)
+
+titre_graph_ipr <-
+tab_ipr_operation |>
+  dplyr::filter(.data$code_sta_pp == params$code_station) |>
+  dplyr::mutate(label = glue::glue("Station n°{code_sta_pp} - {sta_libelle_sandre}")) |>
+  dplyr::pull(label) |> unique()
+
+graph_ipr_station + graph_proba_ope +
+  patchwork::plot_layout(ncol = 2) +
+  patchwork::plot_annotation(tag_levels = 'a',
+                  tag_suffix = ')',
+  title = titre_graph_ipr,
+  caption = paste(
+    "Source: ASPE (OFB, eaufrance)\n ©OFB",
+    format(Sys.time(), '%Y'),
+    "- Date d'édition:",
+    format(Sys.time(), '%d/%m/%Y')
+  ),
+  theme = ggplot2::theme(
+    title = ggplot2::element_text(size = 8,face = 'bold'))
+)
+```
+
+Pour rappel, les données contextuelles utilisées pour le calcul de l'IPR sont :
+
+```{r ipr_env_data, echo=FALSE}
+tab_ipr_param_env(
+  tab_data_calcul_ipr,
+  code_ope = params$code_ope
+)
+```
 
 \newpage
 

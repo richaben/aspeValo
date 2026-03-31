@@ -7,7 +7,7 @@
 plot_programmation(tab_info_sta)
 }
 \arguments{
-\item{tab_info_sta}{dataframe issu de `mef_creer_table_fiches()$tab_info_sta`.
+\item{tab_info_sta}{dataframe issu de `mef_creer_table_fiches()`.
 Doit contenir les colonnes `code_sta_pp`, `sta_libelle_sandre`, `ope_id`,
 `annee`, `ope_date`, `obj_libelle`, `operateur_peche`.}
 }
@@ -22,7 +22,8 @@ Trace un graphique montrant les opérations de pêche réalisées
 }
 \examples{
 \dontrun{
-mef_creer_table_fiches(code_station_pp = "03178660_005")$tab_info_sta |>
-  plot_programmation()
+tab_info_sta |>
+dplyr::filter(code_sta_pp == "03178660_005") |>
+plot_programmation()
 }
 }

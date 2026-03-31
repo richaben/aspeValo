@@ -7,7 +7,7 @@
 plot_protocole(tab_protocole)
 }
 \arguments{
-\item{tab_protocole}{dataframe issu de `mef_creer_table_fiches()$tab_protocole`.
+\item{tab_protocole}{dataframe issu de `mef_creer_table_fiches()`.
 Doit contenir les colonnes `code_sta_pp`, `sta_libelle_sandre`, `ope_id`,
 `annee`, `obj_libelle`, `pro_libelle`, `mop_libelle`.}
 }
@@ -22,7 +22,8 @@ Trace un graphique montrant les protocoles de pêche réalisés
 }
 \examples{
 \dontrun{
-mef_creer_table_fiches(code_station_pp = "03178660_005")$tab_protocole |>
-  plot_protocole()
+tab_protocole |>
+dplyr::filter(code_sta_pp == "03178660_005") |>
+plot_protocole()
 }
 }
