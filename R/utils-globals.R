@@ -38,9 +38,11 @@ utils::globalVariables(c(
   "ref_type_groupe_points",
   "ref_vegetation_dominante",
   # Divers
+  ".", # Placeholder magrittr dans les blocs %>% { . }
   "rownb",
   "ope_eta_id",
   "ope_niq_id",
+  "cli_libelle",
   "dpts_shp",
   "ce_carthage_1a4"
 ))

@@ -31,31 +31,31 @@ plot_ipr_proba <- function(tab_ipr_proba, code_ope) {
     dplyr::filter(.data$ope_id == code_ope) |>
     dplyr::mutate(
       esp_code_alternatif2 = forcats::fct_reorder(
-        esp_code_alternatif2,
-        ppi_valeur_probabilite
+        .data$esp_code_alternatif2,
+        .data$ppi_valeur_probabilite
       ),
-      couleur = ifelse(presence == "Pr\u00e9sence", "#009392FF", "#CF597EFF"),
+      couleur = ifelse(.data$presence == "Pr\u00e9sence", "#009392FF", "#CF597EFF"),
       esp_label = glue::glue(
-        "<span style='color:{couleur}'>{esp_code_alternatif2}</span>"
+        "<span style=\'color:{couleur}\'>{esp_code_alternatif2}</span>"
       ),
-      esp_label = forcats::fct_reorder(esp_label, ppi_valeur_probabilite)
+      esp_label = forcats::fct_reorder(.data$esp_label, .data$ppi_valeur_probabilite)
     ) |>
-    dplyr::arrange(esp_code_alternatif2)
+    dplyr::arrange(.data$esp_code_alternatif2)
 
   annee_selection_ope <- unique(df_plot$annee)[1]
 
   couleur_proba <- setNames(unique(df_plot$couleur), unique(df_plot$presence))
 
   title_plot <- glue::glue(
-    "Présence / absence des taxons en {annee_selection_ope} (opération {code_ope}),\net leur probabilité de présence associée"
+    "Pr\u00e9sence / absence des taxons en {annee_selection_ope} (op\u00e9ration {code_ope}),\net leur probabilit\u00e9 de pr\u00e9sence associ\u00e9e"
   )
 
   ggplot2::ggplot(
     data = df_plot,
     ggplot2::aes(
-      x = esp_label,
-      y = ppi_valeur_probabilite,
-      fill = presence
+      x = .data$esp_label,
+      y = .data$ppi_valeur_probabilite,
+      fill = .data$presence
     )
   ) +
     ggplot2::geom_bar(

@@ -35,9 +35,9 @@ plot_ipr_evolution <- function(tab_ipr_station, tab_param_ipr) {
         ggplot2::geom_rect(
           data = tab_param_ipr,
           ggplot2::aes(
-            ymin = cli_borne_inf,
-            ymax = cli_borne_sup,
-            fill = cli_libelle
+            ymin = .data$cli_borne_inf,
+            ymax = .data$cli_borne_sup,
+            fill = .data$cli_libelle
           ),
           xmin = -Inf,
           xmax = Inf,
@@ -61,13 +61,13 @@ plot_ipr_evolution <- function(tab_ipr_station, tab_param_ipr) {
         ggplot2::geom_line(
           show.legend = F,
           lty = 2,
-          ggplot2::aes(x = annee, y = ipr)
+          ggplot2::aes(x = .data$annee, y = .data$ipr)
         ) +
         ggplot2::geom_point(
           size = 2.5,
           pch = 21,
           fill = "grey70",
-          ggplot2::aes(x = annee, y = ipr)
+          ggplot2::aes(x = .data$annee, y = .data$ipr)
         ) +
 
         ggplot2::theme_bw() +

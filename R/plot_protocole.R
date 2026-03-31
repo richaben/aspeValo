@@ -39,8 +39,8 @@ plot_protocole <- function(tab_protocole) {
       "mop_libelle"
     ) |>
     dplyr::distinct() |>
-    dplyr::mutate(Protocole = paste(pro_libelle, mop_libelle, sep = " - ")) |>
-    dplyr::select(code_sta_pp, annee, Protocole)
+    dplyr::mutate(Protocole = paste(.data$pro_libelle, .data$mop_libelle, sep = " - ")) |>
+    dplyr::select("code_sta_pp", "annee", "Protocole")
 
   # Bandeau sur la dernière année disponible dans les données ------------------
   # Avec un axe discret, les niveaux sont mappés à des entiers 1, 2, 3...
@@ -71,7 +71,7 @@ plot_protocole <- function(tab_protocole) {
     ggplot2::xlab("Ann\u00e9es") +
     ggplot2::ylab(NULL) +
     ggplot2::labs(
-      title = "Protocole(s) réalisé(s)"
+      title = "Protocole(s) r\u00e9alis\u00e9(s)"
     ) +
     ggplot2::theme_bw() +
     ggplot2::theme(

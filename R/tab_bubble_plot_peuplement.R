@@ -14,7 +14,6 @@
 #'   de caractères, accepte plusieurs valeurs).
 #'
 #' @importFrom dplyr filter select mutate group_by summarise ungroup case_when
-#' @importFrom glue glue
 #' @importFrom rlang .data
 #'
 #' @returns Un data frame agrégé à la maille espèce × année × station, avec
@@ -32,31 +31,31 @@
 tab_bubble_plot_peuplement <- function(tab_peuplement, code_station) {
   df_plot <-
     tab_peuplement |>
-    dplyr::filter(code_sta_pp %in% code_station) %>%
+    dplyr::filter(.data$code_sta_pp %in% code_station) %>%
     dplyr::select(
-      sta_libelle_sandre,
-      code_sta_pp,
-      annee,
-      esp_code_alternatif,
-      esp_nom_commun,
-      lop_effectif
+      "sta_libelle_sandre",
+      "code_sta_pp",
+      "annee",
+      "esp_code_alternatif",
+      "esp_nom_commun",
+      "lop_effectif"
     ) %>%
     dplyr::mutate(
-      nom_label = glue::glue("{sta_libelle_sandre} ({code_sta_pp})")
+      nom_label = paste0(.data$sta_libelle_sandre, " (", .data$code_sta_pp, ")")
     ) %>%
     dplyr::group_by(
-      code_sta_pp,
-      nom_label,
-      annee,
-      esp_code_alternatif,
-      esp_nom_commun
+      .data$code_sta_pp,
+      .data$nom_label,
+      .data$annee,
+      .data$esp_code_alternatif,
+      .data$esp_nom_commun
     ) %>%
-    dplyr::summarise(n_effectif = sum(lop_effectif), .groups = "drop_last") %>%
+    dplyr::summarise(n_effectif = sum(.data$lop_effectif), .groups = "drop_last") %>%
     dplyr::ungroup() %>%
-    dplyr::filter(n_effectif > 0) %>%
+    dplyr::filter(.data$n_effectif > 0) %>%
     dplyr::mutate(
       font_esp_ipr = dplyr::case_when(
-        esp_code_alternatif %in% esp_contrib_ipr$Code ~ 'bold.italic',
+        .data$esp_code_alternatif %in% esp_contrib_ipr$Code ~ 'bold.italic',
         TRUE ~ 'plain'
       )
     )

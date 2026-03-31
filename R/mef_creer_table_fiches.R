@@ -380,8 +380,8 @@ mef_creer_table_fiches <- function(code_station_pp = NULL) {
 
   col_ipr_classe <-
     classe_ipr %>%
-    dplyr::filter(cli_altitude_min != 500 | is.na(cli_altitude_min)) %>%
-    dplyr::select(cli_classe, cli_libelle, cli_borne_inf, cli_borne_sup) %>%
+    dplyr::filter(.data$cli_altitude_min != 500 | is.na(.data$cli_altitude_min)) %>%
+    dplyr::select("cli_classe", "cli_libelle", "cli_borne_inf", "cli_borne_sup") %>%
     unique() %>%
     dplyr::mutate(
       col_ipr_classe = dplyr::recode(cli_libelle, !!!col_ipr),

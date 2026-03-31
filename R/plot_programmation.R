@@ -117,7 +117,7 @@ plot_programmation <- function(tab_info_sta) {
     ggplot2::xlab("Ann\u00e9es") +
     ggplot2::ylab(NULL) +
     ggplot2::labs(
-      title = "Programmation et Réseaux de suivi"
+      title = "Programmation et R\u00e9seaux de suivi"
     ) +
     ggplot2::theme_bw() +
     ggplot2::theme(

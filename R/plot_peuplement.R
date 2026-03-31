@@ -37,17 +37,17 @@
 plot_peuplement <- function(tab_bubble_plot_peuplement) {
   font_esp_ipr <-
     tab_bubble_plot_peuplement %>%
-    dplyr::select(esp_code_alternatif, font_esp_ipr) %>%
+    dplyr::select("esp_code_alternatif", "font_esp_ipr") %>%
     unique() %>%
-    dplyr::arrange(esp_code_alternatif)
+    dplyr::arrange(.data$esp_code_alternatif)
 
   # Labels avec balises HTML <b> pour les espèces IPR (ggtext::element_markdown)
   labels_esp <- font_esp_ipr %>%
     dplyr::mutate(
       label_html = dplyr::if_else(
-        font_esp_ipr == "bold",
-        paste0("<b>", esp_code_alternatif, "</b>"),
-        esp_code_alternatif
+        .data$font_esp_ipr == "bold",
+        paste0("<b>", .data$esp_code_alternatif, "</b>"),
+        .data$esp_code_alternatif
       )
     )
   labels_vec <- stats::setNames(
@@ -59,8 +59,8 @@ plot_peuplement <- function(tab_bubble_plot_peuplement) {
     tab_bubble_plot_peuplement %>%
     ggplot2::ggplot() +
     ggplot2::aes(
-      x = annee,
-      y = forcats::fct_rev(esp_code_alternatif)
+      x = .data$annee,
+      y = forcats::fct_rev(.data$esp_code_alternatif)
     ) +
     ggplot2::geom_rect(
       xmin = (tab_bubble_plot_peuplement$annee %>% max() - 0.5),
@@ -72,7 +72,7 @@ plot_peuplement <- function(tab_bubble_plot_peuplement) {
     ) +
     # size scoped dans geom_point uniquement (évite l'héritage par geom_rect)
     ggplot2::geom_point(
-      ggplot2::aes(size = n_effectif),
+      ggplot2::aes(size = .data$n_effectif),
       alpha = 0.9,
       fill = "#1B9E77",
       pch = 21
@@ -84,7 +84,7 @@ plot_peuplement <- function(tab_bubble_plot_peuplement) {
         tab_bubble_plot_peuplement$annee %>% unique() %>% max()
       )
     ) +
-    xlab("Années") +
+    xlab("Ann\u00e9es") +
     ylab("Taxons") +
     ggplot2::scale_y_discrete(labels = labels_vec) +
     ggplot2::scale_size(
@@ -96,7 +96,7 @@ plot_peuplement <- function(tab_bubble_plot_peuplement) {
         tab_bubble_plot_peuplement$n_effectif %>% max()
       )
     ) +
-    ggplot2::facet_wrap(~ stringr::str_wrap(nom_label, 30)) +
+    ggplot2::facet_wrap(ggplot2::vars(stringr::str_wrap(.data$nom_label, 30))) +
     ggplot2::theme_bw() +
     ggplot2::theme(
       # element_markdown() interprète les balises HTML des labels
@@ -117,13 +117,13 @@ plot_peuplement <- function(tab_bubble_plot_peuplement) {
 
   bubble_part_b <-
     tab_bubble_plot_peuplement %>%
-    dplyr::group_by(annee, code_sta_pp, nom_label) %>%
+    dplyr::group_by(.data$annee, .data$code_sta_pp, .data$nom_label) %>%
     dplyr::summarise(
-      Richesse = length(esp_nom_commun),
+      Richesse = length(.data$esp_nom_commun),
       .groups = "drop_last"
     ) %>%
     ggplot2::ggplot() +
-    ggplot2::aes(x = annee, y = Richesse) +
+    ggplot2::aes(x = .data$annee, y = .data$Richesse) +
     ggplot2::geom_rect(
       xmin = (tab_bubble_plot_peuplement$annee %>% max() - 0.5),
       xmax = (tab_bubble_plot_peuplement$annee %>% max() + 0.5),
@@ -145,7 +145,7 @@ plot_peuplement <- function(tab_bubble_plot_peuplement) {
         tab_bubble_plot_peuplement$annee %>% unique() %>% max()
       )
     ) +
-    ggplot2::xlab("Années") +
+    ggplot2::xlab("Ann\u00e9es") +
     ggplot2::theme_bw() +
     ggplot2::theme(
       panel.grid.minor = ggplot2::element_blank(),
@@ -171,9 +171,9 @@ plot_peuplement <- function(tab_bubble_plot_peuplement) {
     patchwork::plot_layout(heights = c(5, 0.8)) +
     ggplot2::labs(
       caption = paste(
-        "Source: ASPE (OFB, eaufrance.fr)\n ©OFB",
+        "Source: ASPE (OFB, eaufrance.fr)\n \u00a9OFB",
         format(Sys.time(), '%Y'),
-        "- Date d'édition:",
+        "- Date d\'\u00e9dition:",
         format(Sys.time(), '%d/%m/%Y')
       )
     )
