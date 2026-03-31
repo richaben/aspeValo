@@ -5,7 +5,7 @@
 #'   l'opérateur de pêche (forme du point). Un bandeau grisé met en évidence
 #'   la dernière année disponible dans les données.
 #'
-#' @param tab_info_sta dataframe issu de `mef_creer_table_fiches()$tab_info_sta`.
+#' @param tab_info_sta dataframe issu de `mef_creer_table_fiches()`.
 #'   Doit contenir les colonnes `code_sta_pp`, `sta_libelle_sandre`, `ope_id`,
 #'   `annee`, `ope_date`, `obj_libelle`, `operateur_peche`.
 #'
@@ -23,8 +23,9 @@
 #'
 #' @examples
 #' \dontrun{
-#' mef_creer_table_fiches(code_station_pp = "03178660_005")$tab_info_sta |>
-#'   plot_programmation()
+#' tab_info_sta |>
+#' dplyr::filter(code_sta_pp == "03178660_005") |>
+#' plot_programmation()
 #' }
 
 plot_programmation <- function(tab_info_sta) {
@@ -128,7 +129,3 @@ plot_programmation <- function(tab_info_sta) {
       legend.position = "bottom"
     )
 }
-
-# df_test$tab_info_sta |>
-#   dplyr::filter(code_sta_pp == "03178660_005") |>
-#   plot_programmation()
