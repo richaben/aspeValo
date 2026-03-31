@@ -44,7 +44,6 @@
 #' )
 #' }
 
-
 create_fiche_ope_station <- function(
   code_station_pp,
   aspe_data,
@@ -56,7 +55,7 @@ create_fiche_ope_station <- function(
   folder_qgis_map = NULL,
   folder_region_map = NULL
 ) {
-  tab_info <- aspe_data |>
+  tab_info <- aspe_data[[1]] |>
     dplyr::filter(.data$code_sta_pp %in% code_station_pp) |>
     dplyr::select(
       "sta_libelle_sandre",

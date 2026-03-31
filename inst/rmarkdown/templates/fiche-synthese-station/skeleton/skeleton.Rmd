@@ -21,13 +21,24 @@ editor_options:
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE)
 knitr::knit_hooks$set(crop = knitr::hook_pdfcrop)
+
+tab_info_sta <- aspe_data[[1]]
+tab_protocole <- aspe_data[[2]]
+tab_morpho_facies <- aspe_data[[3]]
+tab_morpho_habitat <- aspe_data[[4]]
+tps_passage_peche <- aspe_data[[5]]
+tab_peuplement <- aspe_data[[6]]
+tab_peuplement_historique <- aspe_data[[7]]
+tab_ipr_operation <- aspe_data[[8]]
+tab_data_calcul_ipr <- aspe_data[[9]]
+tab_ipr_proba <- aspe_data[[10]]
 ```
 
 \newpage
 
-```{r data_station, include=FALSE}
+```{r statut_data, include=FALSE}
 statut_donnee <-
-  aspe_data |>
+  tab_info_sta |>
   dplyr::filter(.data$ope_id == params$code_ope) |>
   dplyr::pull(.data$statut_donnee)
 ```
@@ -54,10 +65,10 @@ Actuellement, le niveau de qualification des données de cette opération est : 
 # Informations sur la station et le point de prélévement
 ### Localisation générale de la station et description
 
-```{r tab_info_map, echo=FALSE, dpi=300, fig.height=6.5, fig.width=6.5, warning=FALSE, message=FALSE, crop = TRUE}
+```{r map_region, echo=FALSE, dpi=300, fig.height=6.5, fig.width=6.5, warning=FALSE, message=FALSE, crop = TRUE}
 
 tableau_description <-
-  aspe_data |>
+  tab_info_sta |>
   dplyr::filter(.data$ope_id == params$code_ope) |>
   tab_localisation_station()
 
@@ -82,7 +93,7 @@ gridExtra::grid.arrange(region, flextable::gen_grob(tableau_description, fit = "
 
 ### Vues de la station
 
-```{r, echo=F, dpi=300, fig.width=7.5, fig.height=6, eval=T}
+```{r map_qgis, echo=F, dpi=300, fig.width=7.5, fig.height=6, eval=T}
 path_qgis <- here::here(folder_qgis_map, glue::glue("{params$code_station}.png"))
 
 p1 <-
@@ -100,19 +111,65 @@ cowplot::plot_grid(p1)
 
 ### Protocole de pêche
 
+```{r protocole_peche, echo = FALSE}
+protocole_peche_tab <-
+  tab_protocole_ope(
+    code_ope = params$code_ope,
+    tps_passage_peche = tps_passage_peche,
+    df_tab_protocole = tab_protocole
+  )
+protocole_peche_tab
+```
+
 ### Matériel de pêche utilisé
+
+```{r materiel_peche, echo = FALSE}
+materiel_peche_tab <-
+  tab_materiel_ope(
+    code_ope = params$code_ope,
+    df_tab_protocole = tab_protocole
+  )
+materiel_peche_tab
+```
 
 ### Conditions de pêche du jour de l'opération
 
+```{r conditions_peche, echo = FALSE}
+conditions_peche_tab <-
+  tab_condition_peche_ope(
+    code_ope = params$code_ope,
+    df_tab_protocole = tab_protocole
+  )
+conditions_peche_tab
+```
 
 \newpage
 
 <!-- ######## Description de la station -->
+
 # Description stationnelle
 
 ### Caractéristiques morphodynamiques
 
+```{r morphodyn, echo=FALSE}
+morphodynamique_tab <-
+  tab_morphodyn_ope(
+    code_ope = params$code_ope,
+    df_tab_morpho_facies = tab_morpho_facies
+  )
+morphodynamique_tab
+```
+
 ### Habitats
+
+```{r habitats, echo=FALSE}
+habitats_tab <-
+  tab_habitats_ope(
+    code_ope = params$code_ope,
+    df_tab_habitats = tab_morpho_habitat
+  )
+habitats_tab
+```
 
 \newpage
 
