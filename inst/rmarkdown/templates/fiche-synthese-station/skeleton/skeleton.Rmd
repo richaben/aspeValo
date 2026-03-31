@@ -200,6 +200,14 @@ plot_densite_biomasse_ope(tab_effectif_captures)
 
 Ce graphique présente la taille des individus capturés lors de l'opération, répartis par taxons (*cf. la légende explicative pour les détails ; et se référer à la figure précédente pour les codes taxons*).
 
+```{r tailles_captures, echo=FALSE, dpi=300, fig.height=6, fig.width=6.5}
+plot_tailles_captures(
+  tab_peuplement_historique,
+  code_station_pp = params$code_station,
+  annee_sel = params$code_annee
+)
+```
+
 <!-- ######## ajout description code especes IPR -->
 # Historique sur la station
 

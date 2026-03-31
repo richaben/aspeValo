@@ -26,7 +26,9 @@ plot_densite_biomasse_ope <- function(df_densite_biomasse_ope) {
 
   graph_densite <-
     df_densite_biomasse_ope %>%
-    dplyr::mutate(place = dplyr::if_else(.data$perc_densite > 12, 1.2, -0.1)) %>%
+    dplyr::mutate(
+      place = dplyr::if_else(.data$perc_densite > 12, 1.2, -0.1)
+    ) %>%
     ggplot2::ggplot(
       ggplot2::aes(
         y = forcats::fct_reorder(.data$esp_code_alternatif, .data$effectif),
@@ -62,7 +64,9 @@ plot_densite_biomasse_ope <- function(df_densite_biomasse_ope) {
 
   graph_biomasse <-
     df_densite_biomasse_ope %>%
-    dplyr::mutate(place = dplyr::if_else(.data$perc_biomasse > 12, 1.2, -0.1)) %>%
+    dplyr::mutate(
+      place = dplyr::if_else(.data$perc_biomasse > 12, 1.2, -0.1)
+    ) %>%
     ggplot2::ggplot(
       ggplot2::aes(
         y = forcats::fct_reorder(.data$esp_code_alternatif, .data$effectif),
@@ -99,7 +103,7 @@ plot_densite_biomasse_ope <- function(df_densite_biomasse_ope) {
     patchwork::plot_annotation(
       title = ggtext::element_textbox_simple(titre),
       caption = paste(
-        "Source: ASPE (OFB, eaufrance)\n \u00a9OFB",
+        "Source: ASPE (OFB, eaufrance.fr)\n \u00a9OFB",
         format(Sys.time(), '%Y'),
         "- Date d\'\u00e9dition:",
         format(Sys.time(), '%d/%m/%Y')

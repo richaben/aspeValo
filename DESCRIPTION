@@ -28,6 +28,7 @@ Imports:
     flextable,
     forcats,
     ggplot2,
+    ggrepel,
     ggtext,
     glue,
     magrittr,

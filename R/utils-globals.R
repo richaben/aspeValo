@@ -44,5 +44,19 @@ utils::globalVariables(c(
   "ope_niq_id",
   "cli_libelle",
   "dpts_shp",
-  "ce_carthage_1a4"
+  "ce_carthage_1a4",
+  # plot_tailles_captures
+  "code_sta_pp",
+  "esp_code_alternatif",
+  "esp_nom_commun",
+  "mei_taille",
+  "taille_med",
+  "taille_med_historiq",
+  # violin_plot_legend
+  "Taille",
+  "Taxon",
+  "M\u00e9diane historique",
+  "mediane",
+  "name",
+  "value"
 ))
