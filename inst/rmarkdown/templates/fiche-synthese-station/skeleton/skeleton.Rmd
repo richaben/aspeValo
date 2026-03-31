@@ -217,11 +217,54 @@ patchwork::wrap_plots(
     plot_protocole(),
   ncol = 1
 )
-
 ```
 
 
 ### Historique pour le peuplement
+
+```{r peuplement, echo=FALSE, dpi=300,fig.height=5.5, fig.width=6.5, out.width='75%'}
+
+data_for_bubble <-
+tab_peuplement |>
+  dplyr::filter(.data$annee <= params$code_annee) |>
+  tab_bubble_plot_peuplement(
+  code_station = params$code_station
+)
+liste_esp2 <-
+      data_for_bubble %>%
+      dplyr::select(esp_code_alternatif,esp_nom_commun) %>%
+      dplyr::mutate(NOM_sp = paste0(esp_nom_commun,' (',esp_code_alternatif,')')) %>%
+      unique() %>%
+      dplyr::pull(NOM_sp)
+
+plot_peuplement(data_for_bubble)
+```
+
+En prenant en compte l'ensemble des opérations réalisées sur cette station, un total de **`r length(liste_esp2)` taxons** ont déjà été inventoriés. La liste est : *`r liste_esp2`*.
+
+```{r esp_halieute, echo=FALSE, results='asis'}
+esp_halieutique <-
+  c("BRO",'TRF','TRM','SAT')
+
+resultat_taille <-
+  tab_peuplement_historique %>%
+  dplyr::filter(code_sta_pp == params$code_station) %>%
+  dplyr::filter(esp_code_alternatif %in% esp_halieutique) %>%
+  dplyr::group_by(esp_code_alternatif, esp_nom_commun) %>%
+  dplyr::filter(mei_taille == max(mei_taille))
+
+if(nrow(resultat_taille)>0) {
+  for(i in 1:nrow(resultat_taille)){
+    cat(paste0("Avant cette opération, le plus grand spécimen de ",
+                 resultat_taille$esp_nom_commun[i],
+                 " (", resultat_taille$esp_code_alternatif[i],")",
+                 " capturé sur la station : ",
+                 " taille de ", resultat_taille$mei_taille[i]/10, "cm " ,
+                 "avec un poids de ", resultat_taille$mei_poids[i], "g",
+                 " (en ", resultat_taille$annee[i], ').\n'), sep = "\n")
+  }
+  }
+```
 
 \newpage
 
