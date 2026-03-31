@@ -21,8 +21,8 @@
 #' @examples
 #' \dontrun{
 #' tab_protocole |>
-#' dplyr::filter(code_sta_pp == "03178660_005") |>
-#' plot_protocole()
+#'   dplyr::filter(code_sta_pp == "03178660_005") |>
+#'   plot_protocole()
 #' }
 
 plot_protocole <- function(tab_protocole) {

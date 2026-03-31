@@ -24,8 +24,8 @@
 #' @examples
 #' \dontrun{
 #' tab_info_sta |>
-#' dplyr::filter(code_sta_pp == "03178660_005") |>
-#' plot_programmation()
+#'   dplyr::filter(code_sta_pp == "03178660_005") |>
+#'   plot_programmation()
 #' }
 
 plot_programmation <- function(tab_info_sta) {

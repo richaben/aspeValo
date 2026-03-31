@@ -8,7 +8,7 @@
 #'   Dans le skeleton.Rmd, correspond à :
 #'   `aspe_data |> dplyr::filter(.data$ope_id == params$code_ope)`
 #'
-#' @return un objet `flextable`
+#' @returns un objet `flextable`
 #' @export
 #'
 #' @importFrom dplyr select distinct mutate across where

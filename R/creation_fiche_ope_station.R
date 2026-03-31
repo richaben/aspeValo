@@ -15,7 +15,7 @@
 #' @param folder_qgis_map sous-dossier pour les cartos qgis de localisation stations
 #' @param folder_region_map sous-dossier pour les cartos localisation stations région
 #'
-#' @return des fiches opération au format .docx (et .pdf si `convert_pdf = TRUE`) enregistrées dans `dossier_sortie`.
+#' @returns des fiches opération au format .docx (et .pdf si `convert_pdf = TRUE`) enregistrées dans `dossier_sortie`.
 #'   Les fichiers PDF sont placés dans un sous-dossier `pdf/` de `dossier_sortie`.
 #' @export
 #'

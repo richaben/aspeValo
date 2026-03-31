@@ -23,7 +23,7 @@ Trace un graphique montrant les protocoles de pêche réalisés
 \examples{
 \dontrun{
 tab_protocole |>
-dplyr::filter(code_sta_pp == "03178660_005") |>
-plot_protocole()
+  dplyr::filter(code_sta_pp == "03178660_005") |>
+  plot_protocole()
 }
 }

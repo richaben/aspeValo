@@ -2,7 +2,7 @@
 #'
 #' @param df un dataframe aspe issu de la fonction [aspe::mef_creer_passerelle()]
 #'
-#' @return un dataframe avec les infos de coordonnées stations et le code combinant
+#' @returns un dataframe avec les infos de coordonnées stations et le code combinant
 #'  code sandre et points de prélèvement `code_sta_pp`
 #' @export
 #'

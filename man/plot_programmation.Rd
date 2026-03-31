@@ -23,7 +23,7 @@ Trace un graphique montrant les opérations de pêche réalisées
 \examples{
 \dontrun{
 tab_info_sta |>
-dplyr::filter(code_sta_pp == "03178660_005") |>
-plot_programmation()
+  dplyr::filter(code_sta_pp == "03178660_005") |>
+  plot_programmation()
 }
 }

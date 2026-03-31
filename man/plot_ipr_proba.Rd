@@ -23,6 +23,6 @@ de présence observée (présent ou absent).
 }
 \examples{
 \dontrun{
-plot_ipr_proba(df_test$tab_ipr_proba, code_ope = 3998)
+plot_ipr_proba(tab_ipr_proba, code_ope = 3998)
 }
 }

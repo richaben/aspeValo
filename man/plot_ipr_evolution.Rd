@@ -23,8 +23,8 @@ pour une station, avec un fond coloré indiquant les classes de qualité IPR.
 }
 \examples{
 \dontrun{
-df_test$tab_ipr_operation |>
+tab_ipr_operation |>
   dplyr::filter(.data$code_sta_pp == "03178660_005") |>
-  plot_ipr_evolution(tab_param_ipr = df_test$col_ipr_classe)
+  plot_ipr_evolution(tab_param_ipr = col_ipr_classe)
 }
 }

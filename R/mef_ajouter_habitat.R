@@ -3,7 +3,7 @@
 #' @param df un dataframe aspe issu de la fonction [aspe::mef_creer_passerelle()]
 #' ou [aspeCQFD::mef_creer_table_fiches()]
 #'
-#' @return un dataframe avec les données habitats
+#' @returns un dataframe avec les données habitats
 #' @export
 #'
 #' @importFrom dplyr left_join select mutate recode

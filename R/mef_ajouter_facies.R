@@ -2,7 +2,7 @@
 #'
 #' @param df un dataframe issu de la fonction [aspe::mef_creer_passerelle()]
 #'
-#' @return un dataframe avec les données de facies
+#' @returns un dataframe avec les données de facies
 #' @export
 #'
 #' @importFrom dplyr left_join rename mutate recode
