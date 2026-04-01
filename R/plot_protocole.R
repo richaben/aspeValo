@@ -11,7 +11,7 @@
 #'
 #' @importFrom dplyr select distinct mutate
 #' @importFrom ggplot2 ggplot aes geom_point geom_rect scale_x_discrete
-#'   xlab ylab labs theme theme_bw element_text element_blank
+#'   xlab ylab labs theme theme_bw element_text element_blank guides guide_legend
 #' @importFrom ggtext element_textbox_simple
 #' @importFrom rlang .data
 #'
@@ -39,7 +39,9 @@ plot_protocole <- function(tab_protocole) {
       "mop_libelle"
     ) |>
     dplyr::distinct() |>
-    dplyr::mutate(Protocole = paste(.data$pro_libelle, .data$mop_libelle, sep = " - ")) |>
+    dplyr::mutate(
+      Protocole = paste(.data$pro_libelle, .data$mop_libelle, sep = " - ")
+    ) |>
     dplyr::select("code_sta_pp", "annee", "Protocole")
 
   # Bandeau sur la dernière année disponible dans les données ------------------
@@ -77,13 +79,10 @@ plot_protocole <- function(tab_protocole) {
     ggplot2::theme(
       axis.text.y = ggplot2::element_blank(),
       axis.text.x = ggplot2::element_text(angle = 45, hjust = 1),
-      plot.title = ggplot2::element_text(face = "bold", size = 11),
+      plot.title = ggplot2::element_text(face = "bold", size = 9),
       plot.subtitle = ggtext::element_textbox_simple(size = 9),
       legend.title = ggplot2::element_text(face = "bold"),
       legend.position = "bottom"
-    )
+    ) +
+    ggplot2::guides(fill = ggplot2::guide_legend(nrow = 2, byrow = TRUE))
 }
-
-# df_test$tab_protocole |>
-#   dplyr::filter(code_sta_pp == "03178660_005") |>
-#   plot_protocole()

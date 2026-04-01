@@ -29,7 +29,7 @@
 #' @examples
 #' \dontrun{
 #' tab_bubble_plot_peuplement(
-#'   df_test$tab_peuplement,
+#'   tab_peuplement,
 #'   code_station = "03178660_005"
 #' ) |>
 #'   plot_peuplement()
@@ -180,10 +180,3 @@ plot_peuplement <- function(tab_bubble_plot_peuplement) {
 
   plot_bubble_assemblage
 }
-
-# df_test$tab_peuplement |>
-#   dplyr::filter(.data$annee <= 2025) |>
-#   tab_bubble_plot_peuplement(
-#     code_station = "03178660_005"
-#   ) |>
-#   plot_peuplement()

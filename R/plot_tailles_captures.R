@@ -44,12 +44,15 @@
 plot_tailles_captures <-
   function(tab_peuplement_historique, code_station_pp, annee_sel) {
     code_station_pp <- code_station_pp
-    stat_libelle_nom <- unique(tab_peuplement_historique$sta_libelle_sandre)
+    stat_libelle_nom <- tab_peuplement_historique |>
+      dplyr::filter(.data$code_sta_pp == code_station_pp) |>
+      dplyr::pull(sta_libelle_sandre) |>
+      unique()
 
     title_plot <-
       glue::glue(
         "Classes de tailles pour les individus captur\u00e9s
-        Station n\u00b0{code_station_pp} - {stat_libelle_nom})"
+        Station n\u00b0{code_station_pp} - {stat_libelle_nom}"
       )
 
     list_sp_annee <- tab_peuplement_historique |>
@@ -87,7 +90,10 @@ plot_tailles_captures <-
         nb_ind = n(),
         .groups = 'drop_last'
       ) |>
-      dplyr::left_join(df_tab_taille_historique, by = c("esp_code_alternatif")) |>
+      dplyr::left_join(
+        df_tab_taille_historique,
+        by = c("esp_code_alternatif")
+      ) |>
       dplyr::mutate(code_sta_pp = code_station_pp, .before = 1)
 
     tab_taille_ind_operation <- tab_peuplement_historique |>

@@ -69,6 +69,7 @@ mef_creer_table_fiches <- function(code_station_pp = NULL) {
     dplyr::select(-c("pre_id", "lop_id")) |>
     dplyr::distinct() |>
     aspe::mef_ajouter_ope_date() |>
+    dplyr::filter(.data$annee >= 2007) |>
     aspe::mef_ajouter_intervenants() |>
     dplyr::select(
       -"operateur_ofb",
@@ -176,6 +177,7 @@ mef_creer_table_fiches <- function(code_station_pp = NULL) {
   tab_protocole <-
     passerelle |>
     aspe::mef_ajouter_ope_date() |>
+    dplyr::filter(.data$annee >= 2007) |>
     dplyr::select(
       "code_sta_pp",
       "sta_libelle_sandre",
@@ -301,6 +303,7 @@ mef_creer_table_fiches <- function(code_station_pp = NULL) {
   tab_peuplement <-
     passerelle |>
     aspe::mef_ajouter_ope_date() |>
+    dplyr::filter(.data$annee >= 2007) |>
     # jointure lot poissons
     dplyr::left_join(
       y = lot_poissons |>
@@ -364,6 +367,7 @@ mef_creer_table_fiches <- function(code_station_pp = NULL) {
   tab_ipr_operation <-
     passerelle |>
     aspe::mef_ajouter_ope_date() |>
+    dplyr::filter(.data$annee >= 2007) |>
     dplyr::select("code_sta_pp", "sta_libelle_sandre", "ope_id", "annee") |>
     dplyr::distinct() |>
     (\(x) aspe::mef_ajouter_ipr(passerelle = x))() |>
@@ -380,8 +384,15 @@ mef_creer_table_fiches <- function(code_station_pp = NULL) {
 
   col_ipr_classe <-
     classe_ipr %>%
-    dplyr::filter(.data$cli_altitude_min != 500 | is.na(.data$cli_altitude_min)) %>%
-    dplyr::select("cli_classe", "cli_libelle", "cli_borne_inf", "cli_borne_sup") %>%
+    dplyr::filter(
+      .data$cli_altitude_min != 500 | is.na(.data$cli_altitude_min)
+    ) %>%
+    dplyr::select(
+      "cli_classe",
+      "cli_libelle",
+      "cli_borne_inf",
+      "cli_borne_sup"
+    ) %>%
     unique() %>%
     dplyr::mutate(
       col_ipr_classe = dplyr::recode(cli_libelle, !!!col_ipr),

@@ -78,7 +78,7 @@ path_region <-
 
 region <-
   cowplot::ggdraw() +
-  cowplot::draw_image(path_region, scale = 0.9, valign = 1)
+  cowplot::draw_image(path_region, scale = 0.8, valign = 1)
 
 gridExtra::grid.arrange(region, flextable::gen_grob(tableau_description, fit = "fixed", scaling = "fixed", just = "top"), nrow = 1)
 
@@ -216,12 +216,12 @@ plot_tailles_captures(
 ```{r historique_prog_proto, echo=FALSE, dpi=300,fig.height=5, fig.width=6.5,out.width='75%'}
 
 patchwork::wrap_plots(
-  df_test$tab_info_sta |>
-    dplyr::filter(code_sta_pp == "03178660_005") |>
+  tab_info_sta |>
+    dplyr::filter(code_sta_pp == params$code_station) |>
     dplyr::filter(.data$annee <= params$code_annee) |>
     plot_programmation(),
-  df_test$tab_protocole |>
-    dplyr::filter(code_sta_pp == "03178660_005") |>
+  tab_protocole |>
+    dplyr::filter(code_sta_pp == params$code_station) |>
     dplyr::filter(.data$annee <= params$code_annee) |>
     plot_protocole(),
   ncol = 1

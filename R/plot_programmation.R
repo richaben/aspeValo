@@ -35,12 +35,20 @@ plot_programmation <- function(tab_info_sta) {
   #   "RHP" = "#8073ac",
   #   "RRP" = "#ff7f00"
   # )
-  col_reseau <-
-    c(
-      "RCS \u2013 R\u00e9seau de Contr\u00f4le de Surveillance" = "#4daf4a",
-      "RHP \u2013 R\u00e9seau Hydrobiologique Piscicole" = "#8073ac",
-      "RRP \u2013 R\u00e9seau de R\u00e9f\u00e9rence P\u00e9renne" = "#ff7f00"
+  nom_reseau <-
+    stringr::str_wrap(
+      c(
+        "RCS \u2013 R\u00e9seau de Contr\u00f4le de Surveillance",
+        "RHP \u2013 R\u00e9seau Hydrobiologique Piscicole",
+        "RRP \u2013 R\u00e9seau de R\u00e9f\u00e9rence P\u00e9renne"
+      ),
+      width = 10
     )
+
+  col_reseau <- setNames(
+    c("#4daf4a", "#8073ac", "#ff7f00"),
+    nom_reseau
+  )
 
   # triangle plein = Régie OFB, cercle plein = Prestataire
   shape_operateur <- c(
@@ -128,9 +136,9 @@ plot_programmation <- function(tab_info_sta) {
     ) +
     ggplot2::theme_bw() +
     ggplot2::theme(
-      axis.text.y = ggplot2::element_text(face = "bold", size = 10),
+      axis.text.y = ggplot2::element_text(face = "bold", size = 7),
       axis.text.x = ggplot2::element_text(angle = 45, hjust = 1),
-      plot.title = ggplot2::element_text(face = "bold", size = 11),
+      plot.title = ggplot2::element_text(face = "bold", size = 9),
       plot.subtitle = ggtext::element_textbox_simple(size = 9),
       legend.title = ggplot2::element_text(face = "bold"),
       legend.position = "bottom"
