@@ -1,4 +1,4 @@
-#' Panneau de légende pour le graphique des tailles de captures
+#' Légende pour le graphique des tailles de captures
 #'
 #' @description Génère un graphique explicatif destiné à servir de légende pour
 #'   `plot_tailles_captures()`. Il illustre, à partir de données fictives, la
@@ -6,7 +6,8 @@
 #'   (violon), individus capturés lors de l'opération (points), médiane de
 #'   l'opération (losange) et médiane historique (astérisque).
 #'
-#' @returns Un objet `ggplot`.
+#' @returns un objet `ggplot`.
+#' @keywords internal
 #'
 #' @importFrom dplyr group_by summarise slice
 #' @importFrom ggplot2 ggplot aes geom_violin geom_point position_jitter
@@ -17,7 +18,6 @@
 #' @importFrom stringr str_wrap
 #' @importFrom tidyr pivot_longer
 #'
-#' @keywords internal
 violin_plot_legend <- function() {
   # Fake data legend
   set.seed(22)
@@ -31,9 +31,9 @@ violin_plot_legend <- function() {
     sample_df %>%
     dplyr::group_by(Taxon) %>%
     dplyr::summarise(
-      `Médiane historique` = median(Taille),
-      `Minimum historique` = min(Taille),
-      `Maximum historique` = max(Taille),
+      "Mediane historique" = median(Taille),
+      "Minimum historique" = min(Taille),
+      "Maximum historique" = max(Taille),
       .groups = 'drop_last'
     )
 
@@ -110,7 +110,7 @@ violin_plot_legend <- function() {
     # mediane historique
     ggplot2::geom_point(
       data = sample_df_stat,
-      ggplot2::aes(y = Taxon, x = `Médiane historique`),
+      ggplot2::aes(y = .data$`Taxon`, x = .data$`Mediane historique`),
       show.legend = F,
       size = 3,
       pch = 8,
@@ -172,5 +172,3 @@ violin_plot_legend <- function() {
     ) +
     ggplot2::labs(title = "L\u00e9gende explicative")
 }
-
-violin_plot_legend()

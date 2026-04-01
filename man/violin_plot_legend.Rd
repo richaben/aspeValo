@@ -2,12 +2,12 @@
 % Please edit documentation in R/violon_plot_legend.R
 \name{violin_plot_legend}
 \alias{violin_plot_legend}
-\title{Panneau de légende pour le graphique des tailles de captures}
+\title{Légende pour le graphique des tailles de captures}
 \usage{
 violin_plot_legend()
 }
 \value{
-Un objet `ggplot`.
+un objet `ggplot`.
 }
 \description{
 Génère un graphique explicatif destiné à servir de légende pour

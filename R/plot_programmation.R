@@ -30,11 +30,17 @@
 
 plot_programmation <- function(tab_info_sta) {
   # Palettes fixes réseau et opérateur ----------------------------------------
-  col_reseau <- c(
-    "RCS" = "#4daf4a",
-    "RHP" = "#8073ac",
-    "RRP" = "#ff7f00"
-  )
+  # col_reseau <- c(
+  #   "RCS" = "#4daf4a",
+  #   "RHP" = "#8073ac",
+  #   "RRP" = "#ff7f00"
+  # )
+  col_reseau <-
+    c(
+      "RCS \u2013 R\u00e9seau de Contr\u00f4le de Surveillance" = "#4daf4a",
+      "RHP \u2013 R\u00e9seau Hydrobiologique Piscicole" = "#8073ac",
+      "RRP \u2013 R\u00e9seau de R\u00e9f\u00e9rence P\u00e9renne" = "#ff7f00"
+    )
 
   # triangle plein = Régie OFB, cercle plein = Prestataire
   shape_operateur <- c(
@@ -64,7 +70,8 @@ plot_programmation <- function(tab_info_sta) {
         "Prestataire"
       ),
       # Extraire les 3 premières lettres majuscules = code réseau (RCS, RHP, RRP)
-      obj_libelle = stringr::str_extract(.data$obj_libelle, "^[A-Z]{3}")
+      #obj_libelle = stringr::str_extract(.data$obj_libelle, "^[A-Z]{3}")
+      obj_libelle = stringr::str_wrap(.data$obj_libelle, width = 10)
     ) |>
     unique() |>
     tidyr::pivot_longer(

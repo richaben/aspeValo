@@ -190,7 +190,7 @@ Les graphiques ci-dessous détaillent les taxons capturés en termes de densité
 
 ### Le peuplement
 
-```{r plot_densite_biomasse, echo=FALSE, dpi=300, fig.height=5, fig.width=9}
+```{r plot_densite_biomasse, echo=FALSE, dpi=300, fig.height=4.5, fig.width=9}
 plot_densite_biomasse_ope(tab_effectif_captures)
 ```
 

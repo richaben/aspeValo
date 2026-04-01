@@ -13,7 +13,7 @@ peuplement historiques. Doit contenir au minimum les colonnes
 `esp_nom_commun` et `mei_taille`.}
 
 \item{code_station_pp}{Chaîne de caractères. Code de la station point de
-prélèvement (ex. `"03178660_005"`).}
+prélèvement (ex. `03178660_005`).}
 
 \item{annee_sel}{Entier. Année de l'opération à mettre en valeur. Les années
 strictement inférieures constituent la référence historique.}

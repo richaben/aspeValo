@@ -12,7 +12,7 @@
 #'   `code_sta_pp`, `sta_libelle_sandre`, `annee`, `esp_code_alternatif`,
 #'   `esp_nom_commun` et `mei_taille`.
 #' @param code_station_pp Chaîne de caractères. Code de la station point de
-#'   prélèvement (ex. `"03178660_005"`).
+#'   prélèvement (ex. `03178660_005`).
 #' @param annee_sel Entier. Année de l'opération à mettre en valeur. Les années
 #'   strictement inférieures constituent la référence historique.
 #'
@@ -49,7 +49,7 @@ plot_tailles_captures <-
     title_plot <-
       glue::glue(
         "Classes de tailles pour les individus captur\u00e9s
-        Station n°{code_station_pp} - {stat_libelle_nom})"
+        Station n\u00b0{code_station_pp} - {stat_libelle_nom})"
       )
 
     list_sp_annee <- tab_peuplement_historique |>
@@ -78,8 +78,8 @@ plot_tailles_captures <-
       tab_peuplement_historique |>
       dplyr::filter(.data$code_sta_pp == code_station_pp) |>
       dplyr::filter(.data$annee == annee_sel) |>
-      group_by(esp_code_alternatif, esp_nom_commun) %>%
-      summarise(
+      dplyr::group_by(esp_code_alternatif, esp_nom_commun) %>%
+      dplyr::summarise(
         taille_med = median(mei_taille, na.rm = T),
         taille_moy = mean(mei_taille, na.rm = T),
         taille_min = min(mei_taille, na.rm = T),
@@ -87,8 +87,8 @@ plot_tailles_captures <-
         nb_ind = n(),
         .groups = 'drop_last'
       ) |>
-      left_join(df_tab_taille_historique, by = c("esp_code_alternatif")) |>
-      mutate(code_sta_pp = code_station_pp, .before = 1)
+      dplyr::left_join(df_tab_taille_historique, by = c("esp_code_alternatif")) |>
+      dplyr::mutate(code_sta_pp = code_station_pp, .before = 1)
 
     tab_taille_ind_operation <- tab_peuplement_historique |>
       dplyr::filter(.data$code_sta_pp == code_station_pp) |>
@@ -128,7 +128,7 @@ plot_tailles_captures <-
       ggrepel::geom_text_repel(
         data = df_tab_taille_operation,
         ggplot2::aes(
-          x = forcats::fct_rev(esp_code_alternatif), #col = `Taxon - Code alternatif`,
+          x = forcats::fct_rev(esp_code_alternatif),
           y = taille_med,
           label = paste0(taille_med, ' mm')
         ),
@@ -136,16 +136,11 @@ plot_tailles_captures <-
         fontface = 'bold.italic',
         size = 2.5,
         alpha = 0.95,
-        #fill="white",
         segment.color = 'black',
-        #nudge_x = 0.25,
         segment.curvature = 0.1,
         segment.angle = 20,
         force = 1,
-        #box.padding = 0.15,
-        #label.padding = 0.45,
         seed = 22,
-        #direction = 'both',
         min.segment.length = 0.2
       ) +
       ggplot2::geom_point(
@@ -202,9 +197,3 @@ BB##
     ) +
       patchwork::plot_layout(design = layout, heights = c(4, 1.5))
   }
-
-# plot_tailles_captures(
-#   tab_peuplement_historique,
-#   code_station_pp = "03178660_005",
-#   annee_sel = 2019
-# )

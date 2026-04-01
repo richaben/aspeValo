@@ -34,15 +34,22 @@ plot_ipr_proba <- function(tab_ipr_proba, code_ope) {
         .data$esp_code_alternatif2,
         .data$ppi_valeur_probabilite
       ),
-      couleur = ifelse(.data$presence == "Pr\u00e9sence", "#009392FF", "#CF597EFF"),
+      couleur = ifelse(
+        .data$presence == "Pr\u00e9sence",
+        "#009392FF",
+        "#CF597EFF"
+      ),
       esp_label = glue::glue(
         "<span style=\'color:{couleur}\'>{esp_code_alternatif2}</span>"
       ),
-      esp_label = forcats::fct_reorder(.data$esp_label, .data$ppi_valeur_probabilite)
+      esp_label = forcats::fct_reorder(
+        .data$esp_label,
+        .data$ppi_valeur_probabilite
+      )
     ) |>
     dplyr::arrange(.data$esp_code_alternatif2)
 
-  annee_selection_ope <- unique(df_plot$annee)[1]
+  annee_selection_ope <- unique(df_plot$annee)
 
   couleur_proba <- setNames(unique(df_plot$couleur), unique(df_plot$presence))
 
@@ -80,7 +87,7 @@ plot_ipr_proba <- function(tab_ipr_proba, code_ope) {
       axis.text.y = ggtext::element_markdown(size = 7.5),
       legend.text = ggplot2::element_text(size = 8),
       plot.title = ggplot2::element_text(face = "bold", size = 8),
-      legend.position = c(0.85, 0.1),
+      legend.position = c(0.85, 0.15),
       legend.box.background = ggplot2::element_rect(
         color = "grey50",
         linewidth = 0.1
