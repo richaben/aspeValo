@@ -197,6 +197,7 @@ create_fiche_ope_station <- function(
                 sub("\\.docx$", ".pdf", basename(.x))
               )
             }
+            if (file.exists(pdf_dest)) file.remove(pdf_dest)
             docxtractr::convert_to_pdf(path = .x, pdf_file = pdf_dest)
           }
         )
