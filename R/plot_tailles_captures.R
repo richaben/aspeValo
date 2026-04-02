@@ -46,7 +46,7 @@ plot_tailles_captures <-
     code_station_pp <- code_station_pp
     stat_libelle_nom <- tab_peuplement_historique |>
       dplyr::filter(.data$code_sta_pp == code_station_pp) |>
-      dplyr::pull(sta_libelle_sandre) |>
+      dplyr::pull(.data$sta_libelle_sandre) |>
       unique()
 
     title_plot <-

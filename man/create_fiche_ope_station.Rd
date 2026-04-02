@@ -12,6 +12,7 @@ create_fiche_ope_station(
   annee,
   quiet = TRUE,
   convert_pdf = FALSE,
+  rangement = FALSE,
   folder_qgis_map = NULL,
   folder_region_map = NULL
 )
@@ -34,13 +35,18 @@ obtenus via [mef_creer_table_fiches()]}
 \item{convert_pdf}{si `TRUE`, convertit les fiches .docx en .pdf via [docxtractr::convert_to_pdf()].
 Nécessite LibreOffice installé sur la machine.}
 
+\item{rangement}{si `TRUE`, organise les fiches dans des sous-dossiers par département INSEE
+(ex : `dossier_sortie/50/` pour les stations du département 50). Le code département est
+récupéré depuis la colonne `com_dep_code_insee` de `tab_info_sta` dans `aspe_data`.}
+
 \item{folder_qgis_map}{sous-dossier pour les cartos qgis de localisation stations}
 
 \item{folder_region_map}{sous-dossier pour les cartos localisation stations région}
 }
 \value{
 des fiches opération au format .docx (et .pdf si `convert_pdf = TRUE`) enregistrées dans `dossier_sortie`.
-  Les fichiers PDF sont placés dans un sous-dossier `pdf/` de `dossier_sortie`.
+  Si `rangement = TRUE`, les .docx sont rangés dans des sous-dossiers par département.
+  Les fichiers PDF sont placés dans un sous-dossier `pdf/` de `dossier_sortie` (structure départementale conservée si `rangement = TRUE`).
 }
 \description{
 Nouvelle version avec option de conversion en PDF.
@@ -57,7 +63,8 @@ create_fiche_ope_station(
  auteur = "Service Régional Connaissance & Services Départementaux,
   OFB, Direction Régionale Normandie",
  annee = 2025,
- convert_pdf = TRUE
+ convert_pdf = TRUE,
+ rangement = TRUE
 )
 }
 }

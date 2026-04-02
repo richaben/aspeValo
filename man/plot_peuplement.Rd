@@ -27,7 +27,7 @@ Trace un graphique de type "bubble plot" représentant la
 \examples{
 \dontrun{
 tab_bubble_plot_peuplement(
-  df_test$tab_peuplement,
+  tab_peuplement,
   code_station = "03178660_005"
 ) |>
   plot_peuplement()

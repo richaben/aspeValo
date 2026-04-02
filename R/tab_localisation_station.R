@@ -63,5 +63,6 @@ tab_localisation_station <- function(data) {
     flextable::bold(j = 1) |>
     flextable::fontsize(size = 5.5, part = "all") |>
     flextable::hline_top(part = "all") |>
-    flextable::autofit()
+    flextable::autofit() |>
+    flextable::width(width = c(1.4, 1.8))
 }

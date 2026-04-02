@@ -12,11 +12,15 @@
 #' @param quiet supprime les messages de rendu de rmarkdown (par défaut : `TRUE`)
 #' @param convert_pdf si `TRUE`, convertit les fiches .docx en .pdf via [docxtractr::convert_to_pdf()].
 #'   Nécessite LibreOffice installé sur la machine.
+#' @param rangement si `TRUE`, organise les fiches dans des sous-dossiers par département INSEE
+#'   (ex : `dossier_sortie/50/` pour les stations du département 50). Le code département est
+#'   récupéré depuis la colonne `com_dep_code_insee` de `tab_info_sta` dans `aspe_data`.
 #' @param folder_qgis_map sous-dossier pour les cartos qgis de localisation stations
 #' @param folder_region_map sous-dossier pour les cartos localisation stations région
 #'
 #' @returns des fiches opération au format .docx (et .pdf si `convert_pdf = TRUE`) enregistrées dans `dossier_sortie`.
-#'   Les fichiers PDF sont placés dans un sous-dossier `pdf/` de `dossier_sortie`.
+#'   Si `rangement = TRUE`, les .docx sont rangés dans des sous-dossiers par département.
+#'   Les fichiers PDF sont placés dans un sous-dossier `pdf/` de `dossier_sortie` (structure départementale conservée si `rangement = TRUE`).
 #' @export
 #'
 #' @importFrom rlang .data
@@ -40,7 +44,8 @@
 #'  auteur = "Service Régional Connaissance & Services Départementaux,
 #'   OFB, Direction Régionale Normandie",
 #'  annee = 2025,
-#'  convert_pdf = TRUE
+#'  convert_pdf = TRUE,
+#'  rangement = TRUE
 #' )
 #' }
 
@@ -52,6 +57,7 @@ create_fiche_ope_station <- function(
   annee,
   quiet = TRUE,
   convert_pdf = FALSE,
+  rangement = FALSE,
   folder_qgis_map = NULL,
   folder_region_map = NULL
 ) {
@@ -62,7 +68,8 @@ create_fiche_ope_station <- function(
       "code_sta_pp",
       "ope_id",
       "annee",
-      "ope_date"
+      "ope_date",
+      "com_dep_code_insee"
     ) |>
     dplyr::distinct()
 
@@ -96,6 +103,18 @@ create_fiche_ope_station <- function(
         ]) |>
         format("%d/%m/%Y")
 
+      dep_code <- unique(tab_info$com_dep_code_insee[
+        tab_info$code_sta_pp == .x
+      ])
+      dossier_cible <- if (
+        rangement && length(dep_code) > 0 && !is.na(dep_code[1])
+      ) {
+        file.path(dossier_sortie, dep_code[1])
+      } else {
+        dossier_sortie
+      }
+      dir.create(dossier_cible, showWarnings = FALSE, recursive = TRUE)
+
       nom_fichier <- glue::glue(
         "synthese_ope_{annee}_station_{nom_station}_({code_station})"
       )
@@ -117,7 +136,7 @@ create_fiche_ope_station <- function(
               package = "aspeValo"
             ),
             output_file = glue::glue("{nom_fichier}.docx"),
-            output_dir = dossier_sortie,
+            output_dir = dossier_cible,
             params = list(
               code_station = .x,
               code_ope = ope_id,
@@ -135,7 +154,7 @@ create_fiche_ope_station <- function(
             msg_done = "{.val {code_station}} - {nom_station}... fiche word OK ! \U0001f4dd"
           )
 
-          file.path(dossier_sortie, glue::glue("{nom_fichier}.docx"))
+          file.path(dossier_cible, glue::glue("{nom_fichier}.docx"))
         },
         error = function(e) {
           cli::cli_process_failed(id = id)
@@ -148,7 +167,6 @@ create_fiche_ope_station <- function(
 
   if (convert_pdf && length(chemins_docx) > 0) {
     dossier_pdf <- file.path(dossier_sortie, "pdf")
-    dir.create(dossier_pdf, showWarnings = FALSE, recursive = TRUE)
 
     id_pdf <- cli::cli_process_start(
       "Conversion PDF de {length(chemins_docx)} fiche{?s}..."
@@ -158,13 +176,29 @@ create_fiche_ope_station <- function(
       {
         purrr::walk(
           chemins_docx,
-          ~ docxtractr::convert_to_pdf(
-            path = .x,
-            pdf_file = file.path(
-              dossier_pdf,
-              sub("\\.docx$", ".pdf", basename(.x))
-            )
-          )
+          ~ {
+            if (rangement) {
+              # conserver la structure par département sous pdf/
+              sous_dossier <- basename(dirname(.x))
+              dossier_pdf_dep <- file.path(dossier_pdf, sous_dossier)
+              dir.create(
+                dossier_pdf_dep,
+                showWarnings = FALSE,
+                recursive = TRUE
+              )
+              pdf_dest <- file.path(
+                dossier_pdf_dep,
+                sub("\\.docx$", ".pdf", basename(.x))
+              )
+            } else {
+              dir.create(dossier_pdf, showWarnings = FALSE, recursive = TRUE)
+              pdf_dest <- file.path(
+                dossier_pdf,
+                sub("\\.docx$", ".pdf", basename(.x))
+              )
+            }
+            docxtractr::convert_to_pdf(path = .x, pdf_file = pdf_dest)
+          }
         )
         cli::cli_process_done(
           id = id_pdf,
