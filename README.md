@@ -1,7 +1,7 @@
 
 <!-- README.md is generated from README.Rmd. Please edit that file -->
 
-# aspeValo - aspe \<a href=“<https://richaben.github.io/aspeValo><img src="man/figures/logo.png" align="right" height="139" alt="aspeValo website" /></a>
+# aspeValo - aspe Valorisation <a href="https://richaben.github.io/aspeValo/"><img src="man/figures/logo.png" align="right" height="139" alt="aspeValo website" /></a>
 
 <!-- badges: start -->
 
