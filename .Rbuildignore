@@ -4,3 +4,4 @@
 ^LICENSE\.md$
 ^dev_history_file\.R$
 ^dev$
+^data-raw$
